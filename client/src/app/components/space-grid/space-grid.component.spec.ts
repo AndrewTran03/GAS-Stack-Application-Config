@@ -1,17 +1,17 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 
-import { GridComponent } from "./grid.component";
+import { SpaceGridComponent } from "./space-grid.component";
 
-describe("GridComponent", () => {
-  let component: GridComponent;
-  let fixture: ComponentFixture<GridComponent>;
+describe("SpaceGridComponent", () => {
+  let component: SpaceGridComponent;
+  let fixture: ComponentFixture<SpaceGridComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [GridComponent]
+      imports: [SpaceGridComponent]
     }).compileComponents();
 
-    fixture = TestBed.createComponent(GridComponent);
+    fixture = TestBed.createComponent(SpaceGridComponent);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

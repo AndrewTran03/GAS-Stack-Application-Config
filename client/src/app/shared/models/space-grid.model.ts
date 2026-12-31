@@ -1,4 +1,7 @@
+export const MIN_MISSION_PRICE = 0;
+
 export type SpaceRow = {
+  id: string;
   mission: string;
   company: string;
   location: string;
@@ -8,3 +11,5 @@ export type SpaceRow = {
   price: number;
   successful: boolean;
 };
+
+export type SpaceRowPayload = Omit<SpaceRow, "id">;
