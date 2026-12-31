@@ -2,6 +2,7 @@
 node_modules/
 
 # Build & Cache outputs
+.bin/
 dist/
 tmp/
 out-tsc/

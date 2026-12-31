@@ -8,22 +8,24 @@ import (
 
 	productapi "github.com/AndrewTran03/GAS-Stack-Application-Config/server/api/v1/routes/product"
 	spacegridapi "github.com/AndrewTran03/GAS-Stack-Application-Config/server/api/v1/routes/spacegrid"
-	appcontext "github.com/AndrewTran03/GAS-Stack-Application-Config/server/internal/services/context"
 	products "github.com/AndrewTran03/GAS-Stack-Application-Config/server/internal/product"
+	appcontext "github.com/AndrewTran03/GAS-Stack-Application-Config/server/internal/services/context"
 	spacegrids "github.com/AndrewTran03/GAS-Stack-Application-Config/server/internal/spacegrid"
 )
 
 func registerAllAPIRoutes(router *gin.Engine) {
-	apiV1Group := router.Group("/api/v1")
-
-	dbSQLDataSource := "root:password@tcp(localhost:3306)/products_db?parseTime=true"
-	dbSQLConn, err := setupSQLDBConnection(dbSQLDataSource)
+	dbSQLConn, err := setupSQLDBConnection()
 	if err != nil {
-		_ = fmt.Errorf("%v", err.Error())
+		fmt.Printf("MySQL connection unavailable (%v); falling back to mock DB\n", err)
 		dbSQLConn = nil
 	}
 
-	// Remember to register/add all (other) router API groups here for them to properly work with the Go server-side application
+	registerAllAPIRoutesWithDB(router, dbSQLConn)
+}
+
+func registerAllAPIRoutesWithDB(router *gin.Engine, dbSQLConn *sqlx.DB) {
+	apiV1Group := router.Group("/api/v1")
+
 	routeGroups := []RouteGroupRegister{
 		registerProductRoutes,
 		registerSpaceGridRoutes,
@@ -45,7 +47,6 @@ func registerProductRoutes(router *gin.RouterGroup, sqlDBConn *sqlx.DB) {
 	productBL := products.NewProductBL(productDL)
 	productHandler := productapi.NewProductHandler(productBL)
 
-	// Registration of product routes
 	productRoutesGroup := router.Group("/products")
 	{
 		productRoutesGroup.GET("/", appcontext.APIContextMiddleware(productHandler.GetProducts))

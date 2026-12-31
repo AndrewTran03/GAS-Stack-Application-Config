@@ -16,7 +16,7 @@ import (
 )
 
 func TestProductProtocolGetAllProducts(t *testing.T) {
-	router := routes.SetupAndRegisterAPIRoutes()
+	router := routes.SetupAndRegisterAPIRoutesWithDB(nil)
 	req, _ := http.NewRequest(http.MethodGet, "/api/v1/products/", nil)
 	w := httptest.NewRecorder()
 	router.ServeHTTP(w, req)
@@ -34,7 +34,7 @@ func TestProductProtocolGetAllProducts(t *testing.T) {
 }
 
 func TestProductProtocolGetProductByID(t *testing.T) {
-	router := routes.SetupAndRegisterAPIRoutes()
+	router := routes.SetupAndRegisterAPIRoutesWithDB(nil)
 	req, _ := http.NewRequest(http.MethodGet, "/api/v1/products/prod-1", nil)
 	w := httptest.NewRecorder()
 	router.ServeHTTP(w, req)
@@ -59,7 +59,7 @@ func TestProductProtocolGetProductByIDNotFound(t *testing.T) {
 }
 
 func TestProductProtocolInsertUpdateDeleteProduct(t *testing.T) {
-	router := routes.SetupAndRegisterAPIRoutes()
+	router := routes.SetupAndRegisterAPIRoutesWithDB(nil)
 
 	// 1. Insert new grocery product
 	newProduct := map[string]interface{}{

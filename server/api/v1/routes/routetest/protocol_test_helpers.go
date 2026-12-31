@@ -52,12 +52,7 @@ func (DELETE) Value() string { return http.MethodDelete }
 // func (TRACE) Value() string { return http.MethodTrace }
 
 func setupProtocolAPITestRouter() *gin.Engine {
-	// gin.SetMode(gin.TestMode)
-
-	// router := gin.Default()
-	// router.RedirectTrailingSlash = true
-
-	return routes.SetupAndRegisterAPIRoutes()
+	return routes.SetupAndRegisterAPIRoutesWithDB(nil)
 }
 
 func ProtocolAPITest[M HTTPMethod](t *testing.T, urlPath string, expectedStatusCode int, requestBody interface{}, expectedResponse interface{}) error {

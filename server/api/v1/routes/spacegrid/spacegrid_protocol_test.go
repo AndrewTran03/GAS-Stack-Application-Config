@@ -16,7 +16,7 @@ import (
 )
 
 func TestSpaceGridProtocolGetAllRows(t *testing.T) {
-	router := routes.SetupAndRegisterAPIRoutes()
+	router := routes.SetupAndRegisterAPIRoutesWithDB(nil)
 	req, _ := http.NewRequest(http.MethodGet, "/api/v1/space-grid/", nil)
 	w := httptest.NewRecorder()
 	router.ServeHTTP(w, req)
@@ -33,7 +33,7 @@ func TestSpaceGridProtocolGetAllRows(t *testing.T) {
 }
 
 func TestSpaceGridProtocolGetRowByID(t *testing.T) {
-	router := routes.SetupAndRegisterAPIRoutes()
+	router := routes.SetupAndRegisterAPIRoutesWithDB(nil)
 	req, _ := http.NewRequest(http.MethodGet, "/api/v1/space-grid/space-1", nil)
 	w := httptest.NewRecorder()
 	router.ServeHTTP(w, req)
@@ -55,7 +55,7 @@ func TestSpaceGridProtocolGetRowByIDNotFound(t *testing.T) {
 }
 
 func TestSpaceGridProtocolInsertUpdateDeleteRow(t *testing.T) {
-	router := routes.SetupAndRegisterAPIRoutes()
+	router := routes.SetupAndRegisterAPIRoutesWithDB(nil)
 
 	newRow := map[string]interface{}{
 		"mission":    "Europa Clipper",

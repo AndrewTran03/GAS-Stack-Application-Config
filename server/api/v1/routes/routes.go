@@ -3,18 +3,16 @@ package routes
 import (
 	"time"
 
-	"github.com/jmoiron/sqlx"
-
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
-
+	"github.com/jmoiron/sqlx"
 	swaggerFiles "github.com/swaggo/files"
 	ginSwagger "github.com/swaggo/gin-swagger"
 )
 
 type RouteGroupRegister func(*gin.RouterGroup, *sqlx.DB)
 
-func SetupAndRegisterAPIRoutes() *gin.Engine {
+func newBaseRouter() *gin.Engine {
 	gin.SetMode(gin.ReleaseMode)
 
 	router := gin.Default()
@@ -26,11 +24,10 @@ func SetupAndRegisterAPIRoutes() *gin.Engine {
 			"http://localhost:3000",
 		},
 		AllowMethods: []string{
-			"GET", "POST", "PUT", "DELETE", "OPTIONS",
+			"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS",
 		},
 		AllowHeaders: []string{
 			"Origin",
-
 			"Content-Type",
 			"Accept",
 			"Authorization",
@@ -38,7 +35,6 @@ func SetupAndRegisterAPIRoutes() *gin.Engine {
 		ExposeHeaders: []string{
 			"Content-Length",
 		},
-		// AllowCredentials: true, // ONLY if using cookies/auth
 		MaxAge: 12 * time.Hour,
 	}))
 
@@ -48,12 +44,19 @@ func SetupAndRegisterAPIRoutes() *gin.Engine {
 		})
 	})
 
-	// Swagger API Route Registration
 	registerSwaggerRoutes(router)
+	return router
+}
 
-	// All (Other) API Route Registration
+func SetupAndRegisterAPIRoutes() *gin.Engine {
+	router := newBaseRouter()
 	registerAllAPIRoutes(router)
+	return router
+}
 
+func SetupAndRegisterAPIRoutesWithDB(sqlDBConn *sqlx.DB) *gin.Engine {
+	router := newBaseRouter()
+	registerAllAPIRoutesWithDB(router, sqlDBConn)
 	return router
 }
 
