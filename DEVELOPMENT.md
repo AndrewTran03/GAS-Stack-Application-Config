@@ -72,14 +72,13 @@ The repository is split into two decoupled subprojects:
 
 ### Repository Root (`Makefile`)
 
-| Command                                       | Purpose                                                                                              |
-| --------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `make init`                                   | Install root `.bin/gitversion`, `server/.bin/*` tools, `client` npm deps, and `server` Go modules    |
-| `make client-checks`                          | Run client format check, ESLint, and Vitest suite (`client-fmt-check`, `client-lint`, `client-test`) |
-| `make server-checks`                          | Run server Go + YAML format checks, Go + YAML linters, and Go tests                                  |
-| `make server-swaggo-check`                    | Verify `server/docs/swagger/` matches generated `swag init` output                                   |
-| `make build`                                  | Build both client bundle (`client-build`) and server binary (`server-build`)                         |
-| `make client-promote` / `make server-promote` | Bump `client-v*` or `server-v*` SemVer tag via `.bin/gitversion`                                     |
+| Command                                       | Purpose                                                                                           |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `make init`                                   | Install root `.bin/gitversion`, `server/.bin/*` tools, `client` npm deps, and `server` Go modules |
+| `make fmt-check` / `make lint` / `make test`  | Run format checks, linters, or tests across both client and server                                |
+| `make server-swaggo-check`                    | Verify `server/docs/swagger/` matches generated `swag init` output                                |
+| `make build`                                  | Build both client bundle (`client-build`) and server binary (`server-build`)                      |
+| `make client-promote` / `make server-promote` | Bump `client-v*` or `server-v*` SemVer tag via `.bin/gitversion`                                  |
 
 ### Frontend (`client/`)
 
@@ -127,6 +126,7 @@ The repository is split into two decoupled subprojects:
 - Avoid `any`; keep types explicit and prefer `null` (`Optional<T>`) over `undefined`.
 - **Always clean up RxJS subscriptions manually**: when calling `.subscribe(...)` on a service or dialog `Observable` inside a component, store the `Subscription` in a `private readonly subscriptions: Subscription[] = []` array (`const sub = ...; this.subscriptions.push(sub);`) and unsubscribe every item in `ngOnDestroy()`.
 - Route API requests through `HTTPService` and log with `LoggerService` instead of `console.*`.
+- **Keep the initial bundle lean**: register heavy lazy-route dependencies (such as AG Grid via `registerAgGridModules()`) inside lazy components rather than `app.config.ts` so builds stay within `client/angular.json` budgets (`500kB`/`1MB`). Prefer ESM packages; only allow-list unavoidable CommonJS dependencies under `allowedCommonJsDependencies` in `client/angular.json` (see [client/AGENTS.md](client/AGENTS.md)).
 
 ### Go / Backend Practices
 
@@ -146,4 +146,4 @@ The repository is split into two decoupled subprojects:
   1. Formatting and linting pass cleanly on the touched side(s).
   2. Production builds succeed (`npm run build` / `make server-build`).
   3. Tests pass and UI/API behavior is verified.
-  4. All CI checks in `.github/workflows/ci.yml` (`client-checks`, `server-checks`, `server-swaggo-check`, `client-build`, `server-build`) pass and a reviewer approves before merging into `main` (merges to `main` automatically promote changed `client`/`server` tags and GitHub Releases).
+  4. All CI checks in `.github/workflows/ci.yml` (`client-fmt-check`, `client-lint-check`, `client-test-check`, `server-fmt-check`, `server-lint-check`, `server-swaggo-check`, `server-test-check`, `client-build`, `server-build`) pass and a reviewer approves before merging into `main` (merges to `main` automatically promote changed `client`/`server` tags and GitHub Releases).

@@ -160,12 +160,6 @@ server-test: server-go-unit-tests server-go-protocol-tests server-go-other-tests
 .PHONY: test
 test: client-test server-test
 
-.PHONY: client-checks
-client-checks: client-fmt-check client-lint client-test
-
-.PHONY: server-checks
-server-checks: server-fmt-check server-lint server-test
-
 .PHONY: goose-up
 goose-up: server-tools
 	$(call run-goose,up)

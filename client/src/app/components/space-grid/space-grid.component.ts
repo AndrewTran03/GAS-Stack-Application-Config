@@ -21,6 +21,7 @@ import {
 } from "../../shared/models/space-grid.model";
 import { SpaceGridService } from "../../shared/services/space-grid.service";
 import { Optional } from "../../shared/types";
+import { registerAgGridModules } from "../../shared/utils/ag-grid";
 import { matDialogStyleProperties } from "../../shared/utils/dialog-properties.types";
 import {
   SpaceGridDialogComponent,
@@ -155,7 +156,9 @@ export class SpaceGridComponent implements OnInit, OnDestroy {
   constructor(
     private readonly spaceGridService: SpaceGridService,
     private readonly dialog: MatDialog
-  ) {}
+  ) {
+    registerAgGridModules();
+  }
 
   ngOnInit() {
     this.loadSpaceRows();

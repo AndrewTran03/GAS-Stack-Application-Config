@@ -21,6 +21,7 @@ import {
 } from "../../shared/models/product.model";
 import { ProductService } from "../../shared/services/product.service";
 import { Optional } from "../../shared/types";
+import { registerAgGridModules } from "../../shared/utils/ag-grid";
 import { matDialogStyleProperties } from "../../shared/utils/dialog-properties.types";
 import {
   ProductDialogComponent,
@@ -139,7 +140,9 @@ export class ProductComponent implements OnInit, OnDestroy {
   constructor(
     private readonly productService: ProductService,
     private readonly dialog: MatDialog
-  ) {}
+  ) {
+    registerAgGridModules();
+  }
 
   ngOnInit() {
     this.loadProducts();

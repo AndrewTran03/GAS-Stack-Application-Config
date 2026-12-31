@@ -77,6 +77,9 @@ Releases follow per-app SemVer git tags (`client-vX.Y.Z`) computed via root GitV
      }
      ```
 
+- **Lazy Grid Registration & Bundle Budgets**: Do not import `AllCommunityModule` or call `ModuleRegistry.registerModules(...)` eagerly in `src/app/app.config.ts`. Call `registerAgGridModules()` (`src/app/shared/utils/ag-grid.ts`) inside lazy-loaded grid components instead so AG Grid stays in a lazy chunk and the initial bundle remains under `angular.json` budgets (`500kB` warning / `1MB` error).
+- **CommonJS Dependencies**: Prefer ESM browser packages; if an intentional CommonJS dependency (such as `pino`) triggers an optimization bailout warning, acknowledge it in `angular.json` under `architect.build.options.allowedCommonJsDependencies` rather than raising or ignoring warnings globally.
+
 ### PR Expectations
 
 - Passes `npm run format:check`, `npm run lint`, and builds cleanly (`npm run build`).

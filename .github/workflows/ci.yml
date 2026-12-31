@@ -20,10 +20,10 @@ env:
 
 jobs:
   # ============================================================
-  # Stage 1: checks
+  # Stage 1: code-style & tests
   # ============================================================
-  client-checks:
-    name: Checks — Client (Fmt, Lint, Tests)
+  client-fmt-check:
+    name: Code Style — Client Format Check
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -42,14 +42,48 @@ jobs:
       - name: Check client formatting
         run: make client-fmt-check
 
+  client-lint-check:
+    name: Code Style — Client Lint Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+
+      - name: Initialize client
+        run: make client-init
+
       - name: Lint client
         run: make client-lint
+
+  client-test-check:
+    name: Tests — Client
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+
+      - name: Initialize client
+        run: make client-init
 
       - name: Test client
         run: make client-test
 
-  server-checks:
-    name: Checks — Server (Fmt, Lint, Tests)
+  server-fmt-check:
+    name: Code Style — Server Format Check
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -72,14 +106,32 @@ jobs:
       - name: Check server formatting
         run: make server-fmt-check
 
+  server-lint-check:
+    name: Code Style — Server Lint Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: server/go.sum
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Initialize server
+        run: make server-init
+
       - name: Lint server
         run: make server-lint
 
-      - name: Test server
-        run: make server-test
-
   server-swaggo-check:
-    name: Checks — Server Swagger Docs
+    name: Code Style — Server Swagger Docs Check
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -102,12 +154,40 @@ jobs:
       - name: Check server Swagger docs
         run: make server-swaggo-check
 
+  server-test-check:
+    name: Tests — Server
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: server/go.sum
+
+      - name: Download Go modules
+        run: make server-go-setup
+
+      - name: Test server
+        run: make server-test
+
   # ============================================================
   # Stage 2: build
   # ============================================================
   client-build:
     name: Build — Client
-    needs: [client-checks, server-checks, server-swaggo-check]
+    needs:
+      [
+        client-fmt-check,
+        client-lint-check,
+        client-test-check,
+        server-fmt-check,
+        server-lint-check,
+        server-swaggo-check,
+        server-test-check
+      ]
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -128,7 +208,16 @@ jobs:
 
   server-build:
     name: Build — Server
-    needs: [client-checks, server-checks, server-swaggo-check]
+    needs:
+      [
+        client-fmt-check,
+        client-lint-check,
+        client-test-check,
+        server-fmt-check,
+        server-lint-check,
+        server-swaggo-check,
+        server-test-check
+      ]
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
