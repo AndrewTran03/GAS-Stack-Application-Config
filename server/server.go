@@ -34,9 +34,17 @@ func main() {
 	log.Info(ctx, "Swagger docs available", slog.String("url", "http://localhost:5001/docs/swagger/index.html"))
 
 	if isOtelTracingEnabled() {
-		log.Info(ctx, "OTel Tracing IS enabled", slog.Bool("'ENABLE_OTEL_TRACING' env. var", isOtelTracingEnabled()))
+		log.Info(
+			ctx,
+			"OTel Tracing IS enabled",
+			slog.Bool("'ENABLE_OTEL_TRACING' env. var", isOtelTracingEnabled()),
+		)
 	} else {
-		log.Warn(ctx, "OTel Tracing IS NOT enabled", slog.Bool("'ENABLE_OTEL_TRACING' env. var", isOtelTracingEnabled()))
+		log.Warn(
+			ctx,
+			"OTel Tracing IS NOT enabled",
+			slog.Bool("'ENABLE_OTEL_TRACING' env. var", isOtelTracingEnabled()),
+		)
 	}
 
 	router := server.SetupAndRegisterAPIRoutes()
