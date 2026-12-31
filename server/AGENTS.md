@@ -10,7 +10,7 @@ The backend under `server/` is organized into cleanly separated layers:
 
 - `server.go`: Main entry point, top-level Swagger API metadata, and Gin HTTP server startup.
 - `api/`: Shared API response wrappers (`utils.go`) and versioned HTTP handlers, route registration, DB initialization, and protocol tests (`api/v1/routes/`).
-- `internal/`: Domain business logic (`*_bl.go`), MySQL data layer (`*_dl.go`), in-memory mock data layer (`*_dl_mock.go`), domain types (`*_types.go`), unit tests (`*_bl_test.go`), and shared HTTP request context middleware/helpers (`internal/services/context/`).
+- `internal/`: Domain business logic (`*_bl.go`), MySQL data layer (`*_dl.go`), in-memory mock data layer (`*_dl_mock.go`), domain types (`*_types.go`), unit tests (`*_bl_test.go`), and shared services (`internal/services/context/`, `internal/services/log/`).
 - `db/`: Embedded Goose SQL migrations (`db/migrations/`).
 - `docs/swagger/`: Auto-generated OpenAPI/Swagger Go, JSON, and YAML artifacts produced by `swag`.
 
@@ -44,7 +44,7 @@ The backend under `server/` is organized into cleanly separated layers:
   - Go application and test libraries belong in `go.mod` (`go get` / `go mod tidy`).
   - Developer/CI CLI tools (`swag`, `goose`, `golangci-lint`, `goimports`, `yamlfmt`, `yamllint`, `jq`) are configured in the root `Makefile.tools` and installed into `server/.bin/` (gitignored), with `gitversion` in root `.bin/`.
 - **Go & PR Expectations**:
-  - Follow `.golangci.yml` rules: use `log/slog` instead of `log` in non-`main.go` files, avoid shadowed `err` variables (`govet` shadow), use `fmt.Errorf(...)` over `errors.New(fmt.Sprintf(...))`, use uppercase acronyms (`ID`, not `Id`), and avoid trailing periods on error strings.
+  - Follow `.golangci.yml` rules: use `log/slog` (or `internal/services/log` with `ctx` in BL/DL layers) instead of `log` in non-`main.go` files, avoid shadowed `err` variables (`govet` shadow), use `fmt.Errorf(...)` over `errors.New(fmt.Sprintf(...))`, use uppercase acronyms (`ID`, not `Id`), and avoid trailing periods on error strings.
   - Route handlers should extract validated params/body via `context.APIContext` and respond with `apiutils.APIReturnSuccessMsg(...)` or `apiutils.APIReturnErrorMsg(...)`.
   - CORS `AllowMethods` in `api/v1/routes/routes.go` configures `GET`, `POST`, `PUT`, `PATCH`, and `DELETE` (excluding `OPTIONS`, as `gin-contrib/cors` handles preflight requests automatically).
   - Verify `make server-fmt-check`, `make server-lint`, `make server-test`, `make server-swaggo-check`, and `make server-build` (which regenerates Swagger docs and builds `.build/gas-stack-server`) pass from the repo root before opening a PR.

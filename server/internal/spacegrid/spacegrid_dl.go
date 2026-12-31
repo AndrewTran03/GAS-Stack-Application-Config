@@ -5,8 +5,11 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"fmt"
+	"log/slog"
 
 	"github.com/jmoiron/sqlx"
+
+	"github.com/AndrewTran03/GAS-Stack-Application-Config/server/internal/services/log"
 )
 
 func generateSpaceRowID() string {
@@ -22,6 +25,7 @@ func NewSpaceGridDL(dbConn *sqlx.DB) SpaceGridDL {
 }
 
 func (p *spaceGridDL) GetSpaceRows(ctx context.Context) ([]*SpaceRow, error) {
+	log.Debug(ctx, "Querying space rows from MySQL")
 	rows := []*SpaceRow{}
 	query := `
 		SELECT id, mission, company, location, date, time, rocket, price, successful
@@ -29,12 +33,15 @@ func (p *spaceGridDL) GetSpaceRows(ctx context.Context) ([]*SpaceRow, error) {
 		ORDER BY date DESC
 	`
 	if err := p.db.SelectContext(ctx, &rows, query); err != nil {
+		log.Error(ctx, "MySQL query failed for space rows", slog.String("error", err.Error()))
 		return nil, err
 	}
+	log.Debug(ctx, "Loaded space rows from MySQL", slog.Int("count", len(rows)))
 	return rows, nil
 }
 
 func (p *spaceGridDL) GetSpaceRowByID(ctx context.Context, rowID string) (*SpaceRow, error) {
+	log.Debug(ctx, "Querying space row by ID from MySQL", slog.String("row_id", rowID))
 	var found SpaceRow
 	query := `
 		SELECT id, mission, company, location, date, time, rocket, price, successful
@@ -43,6 +50,12 @@ func (p *spaceGridDL) GetSpaceRowByID(ctx context.Context, rowID string) (*Space
 		LIMIT 1
 	`
 	if err := p.db.GetContext(ctx, &found, query, rowID); err != nil {
+		log.Warn(
+			ctx,
+			"MySQL space row lookup failed",
+			slog.String("row_id", rowID),
+			slog.String("error", err.Error()),
+		)
 		return nil, fmt.Errorf("space row with ID %s not found: %w", rowID, err)
 	}
 	return &found, nil
@@ -53,6 +66,7 @@ func (p *spaceGridDL) InsertSpaceRow(ctx context.Context, rowToInsert SpaceRow) 
 		rowToInsert.ID = generateSpaceRowID()
 	}
 
+	log.Debug(ctx, "Inserting space row into MySQL", slog.String("row_id", rowToInsert.ID))
 	query := `
 		INSERT INTO space_rows (id, mission, company, location, date, time, rocket, price, successful)
 		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -71,6 +85,12 @@ func (p *spaceGridDL) InsertSpaceRow(ctx context.Context, rowToInsert SpaceRow) 
 		rowToInsert.Successful,
 	)
 	if err != nil {
+		log.Error(
+			ctx,
+			"MySQL insert failed for space row",
+			slog.String("row_id", rowToInsert.ID),
+			slog.String("error", err.Error()),
+		)
 		return nil, err
 	}
 	return &rowToInsert, nil
@@ -81,6 +101,7 @@ func (p *spaceGridDL) UpdateSpaceRow(ctx context.Context, rowToUpdate SpaceRow) 
 		return nil, err
 	}
 
+	log.Debug(ctx, "Updating space row in MySQL", slog.String("row_id", rowToUpdate.ID))
 	query := `
 		UPDATE space_rows
 		SET mission = ?, company = ?, location = ?, date = ?, time = ?, rocket = ?, price = ?, successful = ?
@@ -100,11 +121,18 @@ func (p *spaceGridDL) UpdateSpaceRow(ctx context.Context, rowToUpdate SpaceRow) 
 		rowToUpdate.ID,
 	)
 	if err != nil {
+		log.Error(
+			ctx,
+			"MySQL update failed for space row",
+			slog.String("row_id", rowToUpdate.ID),
+			slog.String("error", err.Error()),
+		)
 		return nil, err
 	}
 
 	rowsAffected, err := res.RowsAffected()
 	if err == nil && rowsAffected == 0 {
+		log.Warn(ctx, "MySQL update matched no space row records", slog.String("row_id", rowToUpdate.ID))
 		return nil, fmt.Errorf("space row with ID %s not found", rowToUpdate.ID)
 	}
 
@@ -112,13 +140,21 @@ func (p *spaceGridDL) UpdateSpaceRow(ctx context.Context, rowToUpdate SpaceRow) 
 }
 
 func (p *spaceGridDL) DeleteSpaceRow(ctx context.Context, rowID string) (string, error) {
+	log.Debug(ctx, "Deleting space row from MySQL", slog.String("row_id", rowID))
 	res, err := p.db.ExecContext(ctx, "DELETE FROM space_rows WHERE id = ? LIMIT 1", rowID)
 	if err != nil {
+		log.Error(
+			ctx,
+			"MySQL delete failed for space row",
+			slog.String("row_id", rowID),
+			slog.String("error", err.Error()),
+		)
 		return "", err
 	}
 
 	rowsAffected, err := res.RowsAffected()
 	if err == nil && rowsAffected == 0 {
+		log.Warn(ctx, "MySQL delete matched no space row records", slog.String("row_id", rowID))
 		return "", fmt.Errorf("space row with ID %s not found", rowID)
 	}
 

@@ -3,8 +3,11 @@ package product
 import (
 	"context"
 	"fmt"
+	"log/slog"
 	"sync"
 	"time"
+
+	"github.com/AndrewTran03/GAS-Stack-Application-Config/server/internal/services/log"
 )
 
 var (
@@ -85,6 +88,7 @@ func (r *mockProductDL) GetProducts(ctx context.Context) ([]*Product, error) {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
 
+	log.Debug(ctx, "Fetched products from mock store", slog.Int("count", len(r.products)))
 	return initProductsCopy(r.products), nil
 }
 
@@ -94,10 +98,12 @@ func (r *mockProductDL) GetProductByID(ctx context.Context, productID string) (*
 
 	for _, item := range r.products {
 		if item.ID == productID {
+			log.Debug(ctx, "Fetched product from mock store", slog.String("product_id", productID))
 			productCopy := *item
 			return &productCopy, nil
 		}
 	}
+	log.Warn(ctx, "Product not found in mock store", slog.String("product_id", productID))
 	return nil, fmt.Errorf("product with ID %s not found", productID)
 }
 
@@ -111,6 +117,7 @@ func (r *mockProductDL) InsertProduct(ctx context.Context, productToInsert Produ
 	} else {
 		for _, existing := range r.products {
 			if existing.ID == productToInsert.ID {
+				log.Warn(ctx, "Duplicate product ID in mock store", slog.String("product_id", productToInsert.ID))
 				return nil, fmt.Errorf("product with ID %s already exists", productToInsert.ID)
 			}
 		}
@@ -118,6 +125,7 @@ func (r *mockProductDL) InsertProduct(ctx context.Context, productToInsert Produ
 
 	productCopy := productToInsert
 	r.products = append(r.products, &productCopy)
+	log.Debug(ctx, "Inserted product into mock store", slog.String("product_id", productCopy.ID))
 
 	returned := productCopy
 	return &returned, nil
@@ -132,11 +140,13 @@ func (r *mockProductDL) UpdateProduct(ctx context.Context, productToUpdate Produ
 			productToUpdate.CreatedAt = item.CreatedAt
 			productCopy := productToUpdate
 			r.products[i] = &productCopy
+			log.Debug(ctx, "Updated product in mock store", slog.String("product_id", productToUpdate.ID))
 
 			returned := productCopy
 			return &returned, nil
 		}
 	}
+	log.Warn(ctx, "Product not found for update in mock store", slog.String("product_id", productToUpdate.ID))
 	return nil, fmt.Errorf("product with ID %s not found", productToUpdate.ID)
 }
 
@@ -147,8 +157,10 @@ func (r *mockProductDL) DeleteProduct(ctx context.Context, productID string) (st
 	for i, item := range r.products {
 		if item.ID == productID {
 			r.products = append(r.products[:i], r.products[i+1:]...)
+			log.Debug(ctx, "Deleted product from mock store", slog.String("product_id", productID))
 			return productID, nil
 		}
 	}
+	log.Warn(ctx, "Product not found for delete in mock store", slog.String("product_id", productID))
 	return "", fmt.Errorf("product with ID %s not found", productID)
 }

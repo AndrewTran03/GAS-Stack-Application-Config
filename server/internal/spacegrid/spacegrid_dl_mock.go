@@ -3,8 +3,11 @@ package spacegrid
 import (
 	"context"
 	"fmt"
+	"log/slog"
 	"sync"
 	"time"
+
+	"github.com/AndrewTran03/GAS-Stack-Application-Config/server/internal/services/log"
 )
 
 var defaultSpaceRows = []*SpaceRow{
@@ -80,6 +83,7 @@ func (r *mockSpaceGridDL) GetSpaceRows(ctx context.Context) ([]*SpaceRow, error)
 	r.mu.RLock()
 	defer r.mu.RUnlock()
 
+	log.Debug(ctx, "Fetched space rows from mock store", slog.Int("count", len(r.rows)))
 	return initSpaceRowsCopy(r.rows), nil
 }
 
@@ -89,10 +93,12 @@ func (r *mockSpaceGridDL) GetSpaceRowByID(ctx context.Context, rowID string) (*S
 
 	for _, item := range r.rows {
 		if item.ID == rowID {
+			log.Debug(ctx, "Fetched space row from mock store", slog.String("row_id", rowID))
 			rowCopy := *item
 			return &rowCopy, nil
 		}
 	}
+	log.Warn(ctx, "Space row not found in mock store", slog.String("row_id", rowID))
 	return nil, fmt.Errorf("space row with ID %s not found", rowID)
 }
 
@@ -106,6 +112,7 @@ func (r *mockSpaceGridDL) InsertSpaceRow(ctx context.Context, rowToInsert SpaceR
 	} else {
 		for _, existing := range r.rows {
 			if existing.ID == rowToInsert.ID {
+				log.Warn(ctx, "Duplicate space row ID in mock store", slog.String("row_id", rowToInsert.ID))
 				return nil, fmt.Errorf("space row with ID %s already exists", rowToInsert.ID)
 			}
 		}
@@ -113,6 +120,7 @@ func (r *mockSpaceGridDL) InsertSpaceRow(ctx context.Context, rowToInsert SpaceR
 
 	rowCopy := rowToInsert
 	r.rows = append(r.rows, &rowCopy)
+	log.Debug(ctx, "Inserted space row into mock store", slog.String("row_id", rowCopy.ID))
 
 	returned := rowCopy
 	return &returned, nil
@@ -126,11 +134,13 @@ func (r *mockSpaceGridDL) UpdateSpaceRow(ctx context.Context, rowToUpdate SpaceR
 		if item.ID == rowToUpdate.ID {
 			rowCopy := rowToUpdate
 			r.rows[i] = &rowCopy
+			log.Debug(ctx, "Updated space row in mock store", slog.String("row_id", rowToUpdate.ID))
 
 			returned := rowCopy
 			return &returned, nil
 		}
 	}
+	log.Warn(ctx, "Space row not found for update in mock store", slog.String("row_id", rowToUpdate.ID))
 	return nil, fmt.Errorf("space row with ID %s not found", rowToUpdate.ID)
 }
 
@@ -141,8 +151,10 @@ func (r *mockSpaceGridDL) DeleteSpaceRow(ctx context.Context, rowID string) (str
 	for i, item := range r.rows {
 		if item.ID == rowID {
 			r.rows = append(r.rows[:i], r.rows[i+1:]...)
+			log.Debug(ctx, "Deleted space row from mock store", slog.String("row_id", rowID))
 			return rowID, nil
 		}
 	}
+	log.Warn(ctx, "Space row not found for delete in mock store", slog.String("row_id", rowID))
 	return "", fmt.Errorf("space row with ID %s not found", rowID)
 }
