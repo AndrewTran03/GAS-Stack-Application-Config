@@ -6,7 +6,6 @@ import {
   FormGroup,
   ReactiveFormsModule,
   ValidationErrors,
-  ValidatorFn,
   Validators
 } from "@angular/forms";
 import { MatButtonModule } from "@angular/material/button";
@@ -63,41 +62,33 @@ export class SpaceGridDialogComponent {
   );
 
   readonly MIN_PRICE = MIN_MISSION_PRICE;
-  readonly requiredTextValidators: ValidatorFn[] = [
-    Validators.required,
-    notBlankValidator
-  ];
-  readonly priceValidators: ValidatorFn[] = [
-    Validators.required,
-    Validators.min(this.MIN_PRICE)
-  ];
 
   readonly missionControl = new FormControl<string>(
     this.data.row?.mission ?? "",
     {
       nonNullable: true,
-      validators: this.requiredTextValidators
+      validators: [Validators.required, notBlankValidator]
     }
   );
   readonly companyControl = new FormControl<string>(
     this.data.row?.company ?? "",
     {
       nonNullable: true,
-      validators: this.requiredTextValidators
+      validators: [Validators.required, notBlankValidator]
     }
   );
   readonly locationControl = new FormControl<string>(
     this.data.row?.location ?? "",
     {
       nonNullable: true,
-      validators: this.requiredTextValidators
+      validators: [Validators.required, notBlankValidator]
     }
   );
   readonly rocketControl = new FormControl<string>(
     this.data.row?.rocket ?? "",
     {
       nonNullable: true,
-      validators: this.requiredTextValidators
+      validators: [Validators.required, notBlankValidator]
     }
   );
   readonly dateControl = new FormControl<string>(
@@ -111,14 +102,14 @@ export class SpaceGridDialogComponent {
     this.data.row?.time ?? "12:00:00 UTC",
     {
       nonNullable: true,
-      validators: this.requiredTextValidators
+      validators: [Validators.required, notBlankValidator]
     }
   );
   readonly priceControl = new FormControl<number>(
     this.data.row?.price ?? this.MIN_PRICE,
     {
       nonNullable: true,
-      validators: this.priceValidators
+      validators: [Validators.required, Validators.min(this.MIN_PRICE)]
     }
   );
   readonly successfulControl = new FormControl<boolean>(

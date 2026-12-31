@@ -6,7 +6,6 @@ import {
   FormGroup,
   ReactiveFormsModule,
   ValidationErrors,
-  ValidatorFn,
   Validators
 } from "@angular/forms";
 import { MatButtonModule } from "@angular/material/button";
@@ -62,35 +61,25 @@ export class ProductDialogComponent {
   readonly MIN_PRICE = MIN_PRODUCT_PRICE;
   readonly categories = PRODUCT_CATEGORIES;
 
-  readonly nameValidators: ValidatorFn[] = [
-    Validators.required,
-    notBlankValidator
-  ];
-  readonly categoryValidators: ValidatorFn[] = [Validators.required];
-  readonly priceValidators: ValidatorFn[] = [
-    Validators.required,
-    Validators.min(this.MIN_PRICE)
-  ];
-
   readonly nameControl = new FormControl<string>(
     this.data.product?.name ?? "",
     {
       nonNullable: true,
-      validators: this.nameValidators
+      validators: [Validators.required, notBlankValidator]
     }
   );
   readonly categoryControl = new FormControl<Category>(
     this.data.product?.category ?? "FRUIT",
     {
       nonNullable: true,
-      validators: this.categoryValidators
+      validators: [Validators.required]
     }
   );
   readonly priceControl = new FormControl<number>(
     this.data.product?.price ?? this.MIN_PRICE,
     {
       nonNullable: true,
-      validators: this.priceValidators
+      validators: [Validators.required, Validators.min(this.MIN_PRICE)]
     }
   );
   readonly isPerishableControl = new FormControl<boolean>(
