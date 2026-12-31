@@ -56,7 +56,7 @@ function notBlankValidator(
   styleUrl: "./product-dialog.component.css"
 })
 export class ProductDialogComponent {
-  readonly data = inject<ProductDialogData>(MAT_DIALOG_DATA);
+  protected readonly data = inject<ProductDialogData>(MAT_DIALOG_DATA);
   private readonly dialogRef = inject(
     MatDialogRef<ProductDialogComponent, ProductPayload>
   );

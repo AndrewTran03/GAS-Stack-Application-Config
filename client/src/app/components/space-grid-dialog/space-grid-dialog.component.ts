@@ -59,7 +59,7 @@ function formatDateInput(date?: Date): string {
   styleUrl: "./space-grid-dialog.component.css"
 })
 export class SpaceGridDialogComponent {
-  readonly data = inject<SpaceGridDialogData>(MAT_DIALOG_DATA);
+  protected readonly data = inject<SpaceGridDialogData>(MAT_DIALOG_DATA);
   private readonly dialogRef = inject(
     MatDialogRef<SpaceGridDialogComponent, SpaceRowPayload>
   );

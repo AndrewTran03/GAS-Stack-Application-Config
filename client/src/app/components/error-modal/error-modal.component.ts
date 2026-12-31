@@ -20,7 +20,7 @@ export type ErrorModalData = {
   styleUrl: "./error-modal.component.css"
 })
 export class ErrorModalComponent {
-  readonly data = inject<ErrorModalData>(MAT_DIALOG_DATA);
+  protected readonly data = inject<ErrorModalData>(MAT_DIALOG_DATA);
   private readonly dialogRef = inject(MatDialogRef<ErrorModalComponent>);
 
   handleClose() {
