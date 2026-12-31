@@ -10,14 +10,4 @@ export type ApiResponse<TResponse, TError = string> =
   | { response: TResponse; error?: never }
   | { response?: never; error: TError };
 
-type Car = {
-  make: string;
-  model: string;
-  year: number;
-};
-
-export type PrettyCar = Prettify<Car & { color: string }>;
-
-export type PrettyCar2 = Car & { color: string };
-
-export type Res = Prettify<{ res: PrettyCar[] }>;
+export type Optional<T> = T | null;

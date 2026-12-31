@@ -17,6 +17,7 @@ import { Subscription } from "rxjs";
 
 import { SpaceRow, SpaceRowPayload } from "../../shared/models/space-grid.model";
 import { SpaceGridService } from "../../shared/services/space-grid.service";
+import { Optional } from "../../shared/types";
 import { matDialogStyleProperties } from "../../shared/utils/dialog-properties.types";
 import {
   SpaceGridDialogComponent,
@@ -51,10 +52,10 @@ export class SpaceGridComponent implements OnInit {
   protected readonly searchQuery = signal("");
   protected readonly outcomeFilter = signal<OutcomeFilter>("ALL");
   protected readonly isLoading = signal(false);
-  protected readonly errorMessage = signal<string | null>(null);
+  protected readonly errorMessage = signal<Optional<string>>(null);
   protected readonly gridTheme = themeQuartz;
   protected readonly paginationPageSizeSelector = [10, 20, 50, 100];
-  protected readonly colData: Subscription | null = null;
+  protected readonly colData: Optional<Subscription> = null;
 
   protected readonly filteredRows = computed(() => {
     const filter = this.outcomeFilter();

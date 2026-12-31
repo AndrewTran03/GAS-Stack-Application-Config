@@ -5,7 +5,12 @@ import { MatFormFieldModule } from "@angular/material/form-field";
 import { MatInputModule } from "@angular/material/input";
 import { MatSelectModule } from "@angular/material/select";
 import { AgGridAngular } from "ag-grid-angular";
-import { ColDef, GetRowIdParams, themeQuartz } from "ag-grid-community";
+import {
+  ColDef,
+  GetRowIdParams,
+  GridReadyEvent,
+  themeQuartz
+} from "ag-grid-community";
 
 import {
   Category,
@@ -14,6 +19,7 @@ import {
   ProductPayload
 } from "../../shared/models/product.model";
 import { ProductService } from "../../shared/services/product.service";
+import { Optional } from "../../shared/types";
 import { matDialogStyleProperties } from "../../shared/utils/dialog-properties.types";
 import {
   ProductDialogComponent,
@@ -44,7 +50,7 @@ export class ProductComponent implements OnInit {
   protected readonly searchQuery = signal("");
   protected readonly selectedCategory = signal<CategoryFilter>("ALL");
   protected readonly isLoading = signal(false);
-  protected readonly errorMessage = signal<string | null>(null);
+  protected readonly errorMessage = signal<Optional<string>>(null);
   protected readonly categories = PRODUCT_CATEGORIES;
   protected readonly gridTheme = themeQuartz;
   protected readonly paginationPageSizeSelector = [10, 20, 50, 100];
@@ -135,6 +141,10 @@ export class ProductComponent implements OnInit {
 
   ngOnInit() {
     this.loadProducts();
+  }
+
+  onGridReady(e: GridReadyEvent) {
+    console.log(e.type);
   }
 
   loadProducts() {

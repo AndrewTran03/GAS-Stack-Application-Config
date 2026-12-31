@@ -5,6 +5,7 @@ import { ICellRendererAngularComp } from "ag-grid-angular";
 import { ICellRendererParams } from "ag-grid-community";
 
 import { Product } from "../../shared/models/product.model";
+import { Optional } from "../../shared/types";
 
 export type ProductActionsCellParams = ICellRendererParams<Product> & {
   onEdit: (product: Product) => unknown;
@@ -38,7 +39,7 @@ export type ProductActionsCellParams = ICellRendererParams<Product> & {
   `
 })
 export class ProductActionsCellComponent implements ICellRendererAngularComp {
-  private params: ProductActionsCellParams | null = null;
+  private params: Optional<ProductActionsCellParams> = null;
 
   agInit(params: ProductActionsCellParams) {
     this.params = params;

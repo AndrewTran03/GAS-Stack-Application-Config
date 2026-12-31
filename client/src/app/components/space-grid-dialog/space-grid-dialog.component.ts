@@ -23,13 +23,16 @@ import {
   SpaceRow,
   SpaceRowPayload
 } from "../../shared/models/space-grid.model";
+import { Optional } from "../../shared/types";
 
 export type SpaceGridDialogData = {
   mode: "create" | "edit";
   row?: SpaceRow;
 };
 
-function notBlankValidator(control: AbstractControl): ValidationErrors | null {
+function notBlankValidator(
+  control: AbstractControl
+): Optional<ValidationErrors> {
   const value = String(control.value ?? "").trim();
   return value.length > 0 ? null : { blank: true };
 }

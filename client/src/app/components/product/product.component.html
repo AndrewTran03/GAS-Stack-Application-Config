@@ -72,5 +72,6 @@
     [quickFilterText]="searchQuery()"
     [rowData]="filteredProducts()"
     [theme]="gridTheme"
+    (gridReady)="onGridReady($event)"
   />
 </div>

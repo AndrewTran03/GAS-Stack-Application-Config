@@ -26,13 +26,16 @@ import {
   PRODUCT_CATEGORIES,
   ProductPayload
 } from "../../shared/models/product.model";
+import { Optional } from "../../shared/types";
 
 export type ProductDialogData = {
   mode: "create" | "edit";
   product?: Product;
 };
 
-function notBlankValidator(control: AbstractControl): ValidationErrors | null {
+function notBlankValidator(
+  control: AbstractControl
+): Optional<ValidationErrors> {
   const value = String(control.value ?? "").trim();
   return value.length > 0 ? null : { blank: true };
 }

@@ -5,6 +5,7 @@ import { ICellRendererAngularComp } from "ag-grid-angular";
 import { ICellRendererParams } from "ag-grid-community";
 
 import { SpaceRow } from "../../shared/models/space-grid.model";
+import { Optional } from "../../shared/types";
 
 export type SpaceGridActionsCellParams = ICellRendererParams<SpaceRow> & {
   onEdit: (row: SpaceRow) => unknown;
@@ -38,7 +39,7 @@ export type SpaceGridActionsCellParams = ICellRendererParams<SpaceRow> & {
   `
 })
 export class SpaceGridActionsCellComponent implements ICellRendererAngularComp {
-  private params: SpaceGridActionsCellParams | null = null;
+  private params: Optional<SpaceGridActionsCellParams> = null;
 
   agInit(params: SpaceGridActionsCellParams) {
     this.params = params;
