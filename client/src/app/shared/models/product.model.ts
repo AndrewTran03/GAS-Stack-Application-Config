@@ -20,7 +20,10 @@ export type Product = {
   category: Category;
 };
 
-export type ProductPayload = Omit<Product, "id" | "createdAt" | "lastUpdatedAt">;
+export type ProductPayload = Omit<
+  Product,
+  "id" | "createdAt" | "lastUpdatedAt"
+>;
 
 export const DEFAULT_PRODUCT: Product = {
   id: "",

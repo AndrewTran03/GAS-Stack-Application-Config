@@ -15,7 +15,10 @@ import {
 } from "ag-grid-community";
 import { Subscription } from "rxjs";
 
-import { SpaceRow, SpaceRowPayload } from "../../shared/models/space-grid.model";
+import {
+  SpaceRow,
+  SpaceRowPayload
+} from "../../shared/models/space-grid.model";
 import { SpaceGridService } from "../../shared/services/space-grid.service";
 import { Optional } from "../../shared/types";
 import { matDialogStyleProperties } from "../../shared/utils/dialog-properties.types";

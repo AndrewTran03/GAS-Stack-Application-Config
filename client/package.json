@@ -9,9 +9,10 @@
     "test": "ng test",
     "test:ci": "ng test --watch=false",
     "production": "angular-http-server --path dist/gas-angular-frontend/browser  -p 4200",
-    "prettier": "prettier --write \"**/*.*ts\" \"**/*.*js\" \"**/*.css\" \"**/*.html\"",
-    "lint": "eslint \"./src\"",
-    "lint:fix": "eslint \"./src\" --fix"
+    "format": "prettier --write \"**/*.{ts,html,css,scss,js,mjs}\"",
+    "format:check": "prettier --check \"**/*.{ts,html,css,scss,js,mjs}\"",
+    "lint": "eslint . --report-unused-disable-directives --color",
+    "lint:fix": "eslint . --report-unused-disable-directives --fix"
   },
   "private": true,
   "packageManager": "npm@10.9.4",

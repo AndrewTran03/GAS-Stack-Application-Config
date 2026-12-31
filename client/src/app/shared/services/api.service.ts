@@ -53,10 +53,9 @@ export class HTTPService {
     options?: HttpOptions<TParams>
   ): Observable<ApiSuccessResponse<TResponse>> {
     return this.http
-      .get<TResponse | ApiResponse<TResponse>>(
-        this.resolveUrl(endpoint),
-        this.mapOptions(options)
-      )
+      .get<
+        TResponse | ApiResponse<TResponse>
+      >(this.resolveUrl(endpoint), this.mapOptions(options))
       .pipe(this.handleResponse<TResponse>());
   }
 
@@ -67,11 +66,9 @@ export class HTTPService {
     options?: HttpOptions<TParams>
   ): Observable<ApiSuccessResponse<TResponse>> {
     return this.http
-      .post<TResponse | ApiResponse<TResponse>>(
-        this.resolveUrl(endpoint),
-        body,
-        this.mapOptions(options)
-      )
+      .post<
+        TResponse | ApiResponse<TResponse>
+      >(this.resolveUrl(endpoint), body, this.mapOptions(options))
       .pipe(this.handleResponse<TResponse>());
   }
 
@@ -82,11 +79,9 @@ export class HTTPService {
     options?: HttpOptions<TParams>
   ): Observable<ApiSuccessResponse<TResponse>> {
     return this.http
-      .put<TResponse | ApiResponse<TResponse>>(
-        this.resolveUrl(endpoint),
-        body,
-        this.mapOptions(options)
-      )
+      .put<
+        TResponse | ApiResponse<TResponse>
+      >(this.resolveUrl(endpoint), body, this.mapOptions(options))
       .pipe(this.handleResponse<TResponse>());
   }
 
@@ -97,11 +92,9 @@ export class HTTPService {
     options?: HttpOptions<TParams>
   ): Observable<ApiSuccessResponse<TResponse>> {
     return this.http
-      .patch<TResponse | ApiResponse<TResponse>>(
-        this.resolveUrl(endpoint),
-        body,
-        this.mapOptions(options)
-      )
+      .patch<
+        TResponse | ApiResponse<TResponse>
+      >(this.resolveUrl(endpoint), body, this.mapOptions(options))
       .pipe(this.handleResponse<TResponse>());
   }
 
@@ -110,10 +103,9 @@ export class HTTPService {
     options?: HttpOptions<TParams>
   ): Observable<ApiSuccessResponse<TResponse>> {
     return this.http
-      .delete<TResponse | ApiResponse<TResponse>>(
-        this.resolveUrl(endpoint),
-        this.mapOptions(options)
-      )
+      .delete<
+        TResponse | ApiResponse<TResponse>
+      >(this.resolveUrl(endpoint), this.mapOptions(options))
       .pipe(this.handleResponse<TResponse>());
   }
 

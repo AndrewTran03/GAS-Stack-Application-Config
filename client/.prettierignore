@@ -1,3 +1,6 @@
-node_modules/
-dist/
-build/
+# Add files here to ignore them from Prettier formatting
+/node_modules
+/dist
+/.angular
+/package.json
+/package-lock.json

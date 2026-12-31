@@ -2,6 +2,7 @@ import ESLINT_RULES from "@andrewt03/eslint-typescript-rules";
 import eslintPluginUnicorn from "eslint-plugin-unicorn";
 import globals from "globals";
 import tseslint from "typescript-eslint";
+import { defineConfig, globalIgnores } from "eslint/config";
 import eslintPluginSimpleImportSort from "eslint-plugin-simple-import-sort";
 import eslintImportPlugin from "eslint-plugin-import";
 import angularEslintPlugin from "@angular-eslint/eslint-plugin";
@@ -10,7 +11,11 @@ import angularTemplatePlugin from "@angular-eslint/eslint-plugin-template";
 
 const DIR_NAME = import.meta.dirname;
 
-export default [
+/**
+ * @tutorial Note: Inspired by https://github.com/AndrewTran03/AndrewTran03-ESLint-TypeScript-Rules.
+ */
+export default defineConfig([
+  globalIgnores(["dist", ".angular"]),
   {
     ignores: ["**/dist"]
   },
@@ -154,4 +159,4 @@ export default [
       "@angular-eslint/template/prefer-static-string-properties": "error"
     }
   }
-];
+]);
