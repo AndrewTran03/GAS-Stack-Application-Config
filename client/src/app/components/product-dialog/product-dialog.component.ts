@@ -61,48 +61,50 @@ export class ProductDialogComponent {
     MatDialogRef<ProductDialogComponent, ProductPayload>
   );
 
-  readonly MIN_PRICE = MIN_PRODUCT_PRICE;
-  readonly categories = PRODUCT_CATEGORIES;
+  protected readonly MIN_PRICE = MIN_PRODUCT_PRICE;
+  protected readonly categories = PRODUCT_CATEGORIES;
 
-  readonly nameControl = new FormControl<string>(
+  protected readonly nameControl = new FormControl<string>(
     this.data.product?.name ?? "",
     {
       nonNullable: true,
       validators: [Validators.required, notBlankValidator]
     }
   );
-  readonly categoryControl = new FormControl<Category>(
+  private readonly categoryControl = new FormControl<Category>(
     this.data.product?.category ?? "FRUIT",
     {
       nonNullable: true,
       validators: [Validators.required]
     }
   );
-  readonly priceControl = new FormControl<number>(
+  protected readonly priceControl = new FormControl<number>(
     this.data.product?.price ?? this.MIN_PRICE,
     {
       nonNullable: true,
       validators: [Validators.required, Validators.min(this.MIN_PRICE)]
     }
   );
-  readonly isPerishableControl = new FormControl<boolean>(
+  private readonly isPerishableControl = new FormControl<boolean>(
     this.data.product?.isPerishable ?? true,
     {
       nonNullable: true
     }
   );
 
-  readonly productForm = new FormGroup({
+  protected readonly productForm = new FormGroup({
     name: this.nameControl,
     category: this.categoryControl,
     price: this.priceControl,
     isPerishable: this.isPerishableControl
   });
 
-  readonly formStatus = toSignal(this.productForm.statusChanges, {
+  private readonly formStatus = toSignal(this.productForm.statusChanges, {
     initialValue: this.productForm.status
   });
-  readonly isSubmitDisabled = computed(() => this.formStatus() !== "VALID");
+  protected readonly isSubmitDisabled = computed(
+    () => this.formStatus() !== "VALID"
+  );
 
   getNameErrorMessage(): string {
     if (

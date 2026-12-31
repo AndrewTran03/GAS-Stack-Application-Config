@@ -127,6 +127,10 @@ The repository is split into two decoupled subprojects:
 - **Always clean up RxJS subscriptions manually**: when calling `.subscribe(...)` on a service or dialog `Observable` inside a component, store the `Subscription` in a `private readonly subscriptions: Subscription[] = []` array (`const sub = ...; this.subscriptions.push(sub);`) and unsubscribe every item in `ngOnDestroy()`.
 - Route API requests through `HTTPService` and log with `LoggerService` instead of `console.*`.
 - **Keep the initial bundle lean**: register heavy lazy-route dependencies (such as AG Grid via `registerAgGridModules()`) inside lazy components rather than `app.config.ts` so builds stay within `client/angular.json` budgets (`500kB`/`1MB`). Prefer ESM packages; only allow-list unavoidable CommonJS dependencies under `allowedCommonJsDependencies` in `client/angular.json` (see [client/AGENTS.md](client/AGENTS.md)).
+- **Always declare explicit access modifiers on all TypeScript classes** (`private`, `protected`, or `public`) going forward:
+  - `private`: internal class helpers, `.component.ts`-only state (`subscriptions`, injected services).
+  - `protected`: state read by `.component.html` or `.component.css` (signals, `colDefs`, `data`).
+  - `public` (or `input()` / `output()`): methods or API intentionally exposed outside the class/component.
 
 ### Go / Backend Practices
 

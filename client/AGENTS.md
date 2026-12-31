@@ -55,6 +55,7 @@ Releases follow per-app SemVer git tags (`client-vX.Y.Z`) computed via root GitV
 - Prefer `??` over `||` for nullish fallbacks.
 - Avoid `any`; type inputs, responses, and callbacks explicitly.
 - Prefer `null` (and `Optional<T>` from `src/app/shared/types.ts`) over `undefined`.
+- Always declare an explicit access modifier (`private`, `protected`, or `public`) on all TypeScript class members going forward (never leave class fields/methods implicitly public).
 
 ### Angular & RxJS Best Practices
 
@@ -79,6 +80,10 @@ Releases follow per-app SemVer git tags (`client-vX.Y.Z`) computed via root GitV
 
 - **Lazy Grid Registration & Bundle Budgets**: Do not import `AllCommunityModule` or call `ModuleRegistry.registerModules(...)` eagerly in `src/app/app.config.ts`. Call `registerAgGridModules()` (`src/app/shared/utils/ag-grid.ts`) inside lazy-loaded grid components instead so AG Grid stays in a lazy chunk and the initial bundle remains under `angular.json` budgets (`500kB` warning / `1MB` error).
 - **CommonJS Dependencies**: Prefer ESM browser packages; if an intentional CommonJS dependency (such as `pino`) triggers an optimization bailout warning, acknowledge it in `angular.json` under `architect.build.options.allowedCommonJsDependencies` rather than raising or ignoring warnings globally.
+- **Component Member Visibility**: Always specify `private`, `protected`, or `public` explicitly:
+  - `private`: `.component.ts`-only internals (`subscriptions`, injected services, private helpers, form-only controls not referenced in templates).
+  - `protected`: state read by `.component.html` or `.component.css` (signals, `colDefs`, `data`, template-bound `FormGroup`/controls).
+  - `public` (or `input()` / `output()`): methods or API intentionally exposed outside the component.
 
 ### PR Expectations
 

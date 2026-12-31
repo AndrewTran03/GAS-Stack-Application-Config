@@ -64,65 +64,65 @@ export class SpaceGridDialogComponent {
     MatDialogRef<SpaceGridDialogComponent, SpaceRowPayload>
   );
 
-  readonly MIN_PRICE = MIN_MISSION_PRICE;
+  protected readonly MIN_PRICE = MIN_MISSION_PRICE;
 
-  readonly missionControl = new FormControl<string>(
+  protected readonly missionControl = new FormControl<string>(
     this.data.row?.mission ?? "",
     {
       nonNullable: true,
       validators: [Validators.required, notBlankValidator]
     }
   );
-  readonly companyControl = new FormControl<string>(
+  protected readonly companyControl = new FormControl<string>(
     this.data.row?.company ?? "",
     {
       nonNullable: true,
       validators: [Validators.required, notBlankValidator]
     }
   );
-  readonly locationControl = new FormControl<string>(
+  protected readonly locationControl = new FormControl<string>(
     this.data.row?.location ?? "",
     {
       nonNullable: true,
       validators: [Validators.required, notBlankValidator]
     }
   );
-  readonly rocketControl = new FormControl<string>(
+  protected readonly rocketControl = new FormControl<string>(
     this.data.row?.rocket ?? "",
     {
       nonNullable: true,
       validators: [Validators.required, notBlankValidator]
     }
   );
-  readonly dateControl = new FormControl<string>(
+  private readonly dateControl = new FormControl<string>(
     formatDateInput(this.data.row?.date),
     {
       nonNullable: true,
       validators: [Validators.required]
     }
   );
-  readonly timeControl = new FormControl<string>(
+  protected readonly timeControl = new FormControl<string>(
     this.data.row?.time ?? "12:00:00 UTC",
     {
       nonNullable: true,
       validators: [Validators.required, notBlankValidator]
     }
   );
-  readonly priceControl = new FormControl<number>(
+  private readonly priceControl = new FormControl<number>(
     this.data.row?.price ?? this.MIN_PRICE,
     {
       nonNullable: true,
       validators: [Validators.required, Validators.min(this.MIN_PRICE)]
     }
   );
-  readonly successfulControl = new FormControl<boolean>(
+  private readonly successfulControl = new FormControl<boolean>(
     this.data.row?.successful ?? true,
     {
       nonNullable: true
     }
   );
 
-  readonly spaceRowForm = new FormGroup({
+  protected readonly spaceRowForm = new FormGroup({
     mission: this.missionControl,
     company: this.companyControl,
     location: this.locationControl,
@@ -133,10 +133,12 @@ export class SpaceGridDialogComponent {
     successful: this.successfulControl
   });
 
-  readonly formStatus = toSignal(this.spaceRowForm.statusChanges, {
+  private readonly formStatus = toSignal(this.spaceRowForm.statusChanges, {
     initialValue: this.spaceRowForm.status
   });
-  readonly isSubmitDisabled = computed(() => this.formStatus() !== "VALID");
+  protected readonly isSubmitDisabled = computed(
+    () => this.formStatus() !== "VALID"
+  );
 
   getRequiredTextError(control: FormControl<string>, label: string): string {
     if (control.hasError("required") || control.hasError("blank")) {

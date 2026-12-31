@@ -60,7 +60,7 @@ export class SpaceGridComponent implements OnInit, OnDestroy {
   protected readonly errorMessage = signal<Optional<string>>(null);
   protected readonly gridTheme = themeQuartz;
   protected readonly paginationPageSizeSelector = [10, 20, 50, 100];
-  protected readonly colData: Optional<Subscription> = null;
+  private readonly colData: Optional<Subscription> = null;
 
   protected readonly filteredRows = computed(() => {
     const filter = this.outcomeFilter();
