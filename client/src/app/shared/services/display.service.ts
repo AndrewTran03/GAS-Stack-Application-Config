@@ -14,15 +14,17 @@ export class DisplayService {
   private readonly dialog = inject(MatDialog);
 
   showErrorModal(message: string, title = "Error") {
+    const errorModalData: ErrorModalData = {
+      title,
+      message
+    };
+
     return this.dialog.open<ErrorModalComponent, ErrorModalData>(
       ErrorModalComponent,
       {
         disableClose: true,
         ...matDialogStyleProperties,
-        data: {
-          title,
-          message
-        }
+        data: errorModalData
       }
     );
   }

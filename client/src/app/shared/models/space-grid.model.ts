@@ -1,3 +1,5 @@
+import { WithoutId } from "../types";
+
 export const MIN_MISSION_PRICE = 0;
 
 export type SpaceRow = {
@@ -12,4 +14,4 @@ export type SpaceRow = {
   successful: boolean;
 };
 
-export type SpaceRowPayload = Omit<SpaceRow, "id">;
+export type SpaceRowPayload = WithoutId<SpaceRow>;

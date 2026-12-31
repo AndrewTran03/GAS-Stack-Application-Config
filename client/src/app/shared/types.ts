@@ -11,3 +11,5 @@ export type ApiResponse<TResponse, TError = string> =
   | { response?: never; error: TError };
 
 export type Optional<T> = T | null;
+
+export type WithoutId<T> = Omit<T, "id">;
