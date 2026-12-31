@@ -46,6 +46,7 @@ The backend under `server/` is organized into cleanly separated layers:
 - **Go & PR Expectations**:
   - Follow `.golangci.yml` rules: use `log/slog` instead of `log` in non-`main.go` files, avoid shadowed `err` variables (`govet` shadow), use `fmt.Errorf(...)` over `errors.New(fmt.Sprintf(...))`, use uppercase acronyms (`ID`, not `Id`), and avoid trailing periods on error strings.
   - Route handlers should extract validated params/body via `context.APIContext` and respond with `apiutils.APIReturnSuccessMsg(...)` or `apiutils.APIReturnErrorMsg(...)`.
+  - CORS `AllowMethods` in `api/v1/routes/routes.go` configures `GET`, `POST`, `PUT`, `PATCH`, and `DELETE` (excluding `OPTIONS`, as `gin-contrib/cors` handles preflight requests automatically).
   - Verify `make server-fmt-check`, `make server-lint`, `make server-test`, `make server-swaggo-check`, and `make server-build` (which regenerates Swagger docs and builds `.build/gas-stack-server`) pass from the repo root before opening a PR.
   - Work on a feature branch (never push directly to `main`), ensure all branch checks pass, and obtain PR approval before merging.
 

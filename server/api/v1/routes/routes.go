@@ -24,7 +24,7 @@ func newBaseRouter() *gin.Engine {
 			"http://localhost:3000",
 		},
 		AllowMethods: []string{
-			"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS",
+			"GET", "POST", "PUT", "PATCH", "DELETE",
 		},
 		AllowHeaders: []string{
 			"Origin",

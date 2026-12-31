@@ -133,6 +133,7 @@ The repository is split into two decoupled subprojects:
 - Use `log/slog` instead of the stdlib `log` package outside `main.go`.
 - Avoid shadowed `err` variables, use `fmt.Errorf(...)` rather than `errors.New(fmt.Sprintf(...))`, capitalize acronyms like `ID`, and omit trailing periods in error messages.
 - Use `context.APIContext` helpers for request parsing/validation and `apiutils.APIReturnSuccessMsg` / `APIReturnErrorMsg` for responses.
+- CORS `AllowMethods` (`server/api/v1/routes/routes.go`) configures `GET`, `POST`, `PUT`, `PATCH`, and `DELETE` (without `"OPTIONS"`, since `gin-contrib/cors` handles preflight requests automatically).
 - Regenerate `server/docs/swagger/` with `make server-swaggo` rather than editing generated files by hand.
 
 ---
