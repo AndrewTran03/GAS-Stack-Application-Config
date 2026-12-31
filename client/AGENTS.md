@@ -51,7 +51,7 @@ Releases follow per-app SemVer git tags (`client-vX.Y.Z`) computed via root GitV
 
 ### TypeScript Best Practices
 
-- Use strict `== null` / `!= null` checks rather than truthy/falsy checks.
+- Use strict `== null` / `!= null` checks rather than truthy/falsy checks (including in Angular HTML templates: avoid truthy `@if (expr; as val)` shorthands and use `@let val = expr;` + `@if (val != null)` instead).
 - Prefer `??` over `||` for nullish fallbacks.
 - Avoid `any`; type inputs, responses, and callbacks explicitly.
 - Prefer `null` (and `Optional<T>` from `src/app/shared/types.ts`) over `undefined`.

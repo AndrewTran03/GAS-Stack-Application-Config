@@ -121,7 +121,7 @@ The repository is split into two decoupled subprojects:
 
 ### TypeScript / Angular Practices
 
-- Use strict `== null` / `!= null` comparisons rather than truthy/falsy checks.
+- Use strict `== null` / `!= null` comparisons rather than truthy/falsy checks (including in Angular templates: use `@let val = expr;` + `@if (val != null)` instead of truthy `@if (expr; as val)` shorthands).
 - Prefer `??` over `||` for nullish defaults.
 - Avoid `any`; keep types explicit and prefer `null` (`Optional<T>`) over `undefined`.
 - **Always clean up RxJS subscriptions manually**: when calling `.subscribe(...)` on a service or dialog `Observable` inside a component, store the `Subscription` in a `private readonly subscriptions: Subscription[] = []` array (`const sub = ...; this.subscriptions.push(sub);`) and unsubscribe every item in `ngOnDestroy()`.
