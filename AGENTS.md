@@ -21,6 +21,7 @@ The repository is split into two independent subprojects managed from their resp
 | `Makefile`                 | Root orchestration (`fmt-check`, `lint`, `test`, `server-swaggo-check`, `*-build`, `*-promote`) |
 | `Makefile.tools`           | Root tool installation (`.bin/gitversion` for per-app SemVer promotion)                         |
 | `.github/workflows/ci.yml` | GitHub Actions CI & release pipeline (`checks`, `build`, `promote`)                             |
+| `renovate.json`            | Renovate automated dependency update configuration                                              |
 | `README.md`                | Repository summary                                                                              |
 | `client/`                  | Angular frontend application (`client/AGENTS.md` for FE rules)                                  |
 | `server/`                  | Go + MySQL backend API (`server/AGENTS.md` for BE rules)                                        |
