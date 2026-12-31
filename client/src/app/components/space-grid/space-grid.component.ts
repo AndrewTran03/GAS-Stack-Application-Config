@@ -1,4 +1,4 @@
-import { Component, computed, OnInit, signal } from "@angular/core";
+import { Component, computed, OnDestroy, OnInit, signal } from "@angular/core";
 import { MatButtonModule } from "@angular/material/button";
 import { MatDialog, MatDialogModule } from "@angular/material/dialog";
 import { MatFormFieldModule } from "@angular/material/form-field";
@@ -50,7 +50,8 @@ type OutcomeFilter = "ALL" | "SUCCESS" | "FAILED";
   templateUrl: "./space-grid.component.html",
   styleUrl: "./space-grid.component.css"
 })
-export class SpaceGridComponent implements OnInit {
+export class SpaceGridComponent implements OnInit, OnDestroy {
+  private readonly subscriptions: Subscription[] = [];
   protected readonly rowData = signal<SpaceRow[]>([]);
   protected readonly searchQuery = signal("");
   protected readonly outcomeFilter = signal<OutcomeFilter>("ALL");
@@ -160,11 +161,17 @@ export class SpaceGridComponent implements OnInit {
     this.loadSpaceRows();
   }
 
+  ngOnDestroy() {
+    for (const subscription of this.subscriptions) {
+      subscription.unsubscribe();
+    }
+  }
+
   loadSpaceRows() {
     this.isLoading.set(true);
     this.errorMessage.set(null);
 
-    this.spaceGridService.getSpaceRows().subscribe({
+    const sub = this.spaceGridService.getSpaceRows().subscribe({
       next: (rows) => {
         this.rowData.set(rows);
         this.isLoading.set(false);
@@ -174,50 +181,61 @@ export class SpaceGridComponent implements OnInit {
         this.isLoading.set(false);
       }
     });
+    this.subscriptions.push(sub);
   }
 
   openCreateDialog() {
-    this.openSpaceGridDialog({ mode: "create" }).subscribe((payload) => {
-      if (payload == null) {
-        return;
-      }
-
-      this.errorMessage.set(null);
-      this.spaceGridService.createSpaceRow(payload).subscribe({
-        next: (created) => {
-          this.rowData.update((rows) => [...rows, created]);
-        },
-        error: (error: unknown) => {
-          this.errorMessage.set(this.toErrorMessage(error));
+    const dialogSub = this.openSpaceGridDialog({ mode: "create" }).subscribe(
+      (payload) => {
+        if (payload == null) {
+          return;
         }
-      });
-    });
+
+        this.errorMessage.set(null);
+        const sub = this.spaceGridService.createSpaceRow(payload).subscribe({
+          next: (created) => {
+            this.rowData.update((rows) => [...rows, created]);
+          },
+          error: (error: unknown) => {
+            this.errorMessage.set(this.toErrorMessage(error));
+          }
+        });
+        this.subscriptions.push(sub);
+      }
+    );
+    this.subscriptions.push(dialogSub);
   }
 
   openEditDialog(row: SpaceRow) {
-    this.openSpaceGridDialog({ mode: "edit", row }).subscribe((payload) => {
-      if (payload == null) {
-        return;
-      }
-
-      this.errorMessage.set(null);
-      this.spaceGridService.updateSpaceRow(row.id, payload).subscribe({
-        next: (updated) => {
-          this.rowData.update((rows) =>
-            rows.map((item) => (item.id === updated.id ? updated : item))
-          );
-        },
-        error: (error: unknown) => {
-          this.errorMessage.set(this.toErrorMessage(error));
+    const dialogSub = this.openSpaceGridDialog({ mode: "edit", row }).subscribe(
+      (payload) => {
+        if (payload == null) {
+          return;
         }
-      });
-    });
+
+        this.errorMessage.set(null);
+        const sub = this.spaceGridService
+          .updateSpaceRow(row.id, payload)
+          .subscribe({
+            next: (updated) => {
+              this.rowData.update((rows) =>
+                rows.map((item) => (item.id === updated.id ? updated : item))
+              );
+            },
+            error: (error: unknown) => {
+              this.errorMessage.set(this.toErrorMessage(error));
+            }
+          });
+        this.subscriptions.push(sub);
+      }
+    );
+    this.subscriptions.push(dialogSub);
   }
 
   deleteSpaceRow(row: SpaceRow) {
     this.errorMessage.set(null);
 
-    this.spaceGridService.deleteSpaceRow(row.id).subscribe({
+    const sub = this.spaceGridService.deleteSpaceRow(row.id).subscribe({
       next: () => {
         this.rowData.update((rows) =>
           rows.filter((item) => item.id !== row.id)
@@ -227,6 +245,7 @@ export class SpaceGridComponent implements OnInit {
         this.errorMessage.set(this.toErrorMessage(error));
       }
     });
+    this.subscriptions.push(sub);
   }
 
   onGridReady(e: GridReadyEvent) {
@@ -259,11 +278,12 @@ export class SpaceGridComponent implements OnInit {
       }
     });
 
-    dialogRef.afterClosed().subscribe((res) => {
+    const sub = dialogRef.afterClosed().subscribe((res) => {
       if (res?.updated) {
         console.log("Refreshed data...");
       }
     });
+    this.subscriptions.push(sub);
   }
 
   onSearchInput(event: Event) {

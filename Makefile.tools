@@ -1,0 +1,80 @@
+SERVER_DIR ?= server
+
+.bin/gitversion: GV_VERSION := v1.1.31
+.bin/gitversion: GV_PLATFORM := $(shell uname | tr '[:upper:]' '[:lower:]')
+.bin/gitversion: GV_ARCH := $(shell uname -m | sed -e 's/x86_64/amd64/' -e 's/aarch64/arm64/')
+.bin/gitversion:
+	@mkdir -p .bin/
+	@curl -fsSL -o .bin/gitversion https://github.com/screwdriver-cd/gitversion/releases/download/${GV_VERSION}/gitversion_${GV_PLATFORM}_${GV_ARCH}
+	@chmod +x .bin/gitversion
+
+$(SERVER_DIR)/.bin/goose: GOOSE_VERSION := v3.30.2
+$(SERVER_DIR)/.bin/goose: GOOSE_PLATFORM := $(shell uname | tr '[:upper:]' '[:lower:]')
+$(SERVER_DIR)/.bin/goose: GOOSE_ARCH := $(shell uname -m | sed -e 's/aarch64/arm64/')
+$(SERVER_DIR)/.bin/goose:
+	@mkdir -p $(SERVER_DIR)/.bin/
+	@curl -fsSL -o $(SERVER_DIR)/.bin/goose https://github.com/pressly/goose/releases/download/${GOOSE_VERSION}/goose_${GOOSE_PLATFORM}_${GOOSE_ARCH}
+	@chmod +x $(SERVER_DIR)/.bin/goose
+
+$(SERVER_DIR)/.bin/swag: SWAG_VERSION := v1.16.6
+$(SERVER_DIR)/.bin/swag: SWAG_PLATFORM := $(shell uname | tr '[:upper:]' '[:lower:]')
+$(SERVER_DIR)/.bin/swag: SWAG_ARCH := $(shell uname -m | sed -e 's/x86_64/amd64/' -e 's/aarch64/arm64/')
+$(SERVER_DIR)/.bin/swag:
+	@mkdir -p $(SERVER_DIR)/.bin/
+	@GOOS=$(SWAG_PLATFORM) GOARCH=$(SWAG_ARCH) GOBIN=$(CURDIR)/$(SERVER_DIR)/.bin/ go install github.com/swaggo/swag/cmd/swag@$(SWAG_VERSION)
+
+$(SERVER_DIR)/.bin/goimports: GI_VERSION := v0.33.0
+$(SERVER_DIR)/.bin/goimports: GI_PLATFORM := $(shell uname | tr '[:upper:]' '[:lower:]')
+$(SERVER_DIR)/.bin/goimports: GI_ARCH := $(shell uname -m | sed -e 's/x86_64/amd64/' -e 's/aarch64/arm64/')
+$(SERVER_DIR)/.bin/goimports:
+	@mkdir -p $(SERVER_DIR)/.bin/
+	@GOOS=$(GI_PLATFORM) GOARCH=$(GI_ARCH) GOBIN=$(CURDIR)/$(SERVER_DIR)/.bin/ go install golang.org/x/tools/cmd/goimports@$(GI_VERSION)
+
+$(SERVER_DIR)/.bin/golangci-lint: GL_VERSION := 2.16.0
+$(SERVER_DIR)/.bin/golangci-lint: GL_PLATFORM := $(shell uname | tr '[:upper:]' '[:lower:]')
+$(SERVER_DIR)/.bin/golangci-lint: GL_ARCH := $(shell uname -m | sed -e 's/x86_64/amd64/' -e 's/aarch64/arm64/')
+$(SERVER_DIR)/.bin/golangci-lint:
+	@mkdir -p $(SERVER_DIR)/.bin/tmp/
+	@curl -fsSL -o $(SERVER_DIR)/.bin/tmp/golangci-lint.tar.gz https://github.com/golangci/golangci-lint/releases/download/v${GL_VERSION}/golangci-lint-${GL_VERSION}-${GL_PLATFORM}-${GL_ARCH}.tar.gz
+	@tar -xzf $(SERVER_DIR)/.bin/tmp/golangci-lint.tar.gz -C $(SERVER_DIR)/.bin/tmp
+	@mv $(SERVER_DIR)/.bin/tmp/golangci-lint-${GL_VERSION}-${GL_PLATFORM}-${GL_ARCH}/golangci-lint $(SERVER_DIR)/.bin/golangci-lint
+	@chmod +x $(SERVER_DIR)/.bin/golangci-lint
+	@rm -rf $(SERVER_DIR)/.bin/tmp/
+
+$(SERVER_DIR)/.bin/yamlfmt: YAMLFMT_PLATFORM := $(shell uname)
+$(SERVER_DIR)/.bin/yamlfmt: YAMLFMT_VERSION := 0.17.2
+$(SERVER_DIR)/.bin/yamlfmt: YAMLFMT_ARCH := $(shell uname -m | sed -e 's/aarch64/arm64/')
+$(SERVER_DIR)/.bin/yamlfmt:
+	@mkdir -p $(SERVER_DIR)/.bin/tmp/
+	@curl \
+		--silent \
+		--proto '=https' \
+		--tlsv1.2 \
+		--fail \
+		--location \
+		--output $(SERVER_DIR)/.bin/tmp/yamlfmt.tar.gz \
+		https://github.com/google/yamlfmt/releases/download/v$(YAMLFMT_VERSION)/yamlfmt_$(YAMLFMT_VERSION)_$(YAMLFMT_PLATFORM)_$(YAMLFMT_ARCH).tar.gz
+	@tar -xzf $(SERVER_DIR)/.bin/tmp/yamlfmt.tar.gz -O yamlfmt > $(SERVER_DIR)/.bin/yamlfmt
+	@chmod +x $(SERVER_DIR)/.bin/yamlfmt
+	@rm -rf $(SERVER_DIR)/.bin/tmp/
+
+$(SERVER_DIR)/.bin/yamllint: YAMLLINT_VERSION := 1.38.0
+$(SERVER_DIR)/.bin/yamllint:
+	@mkdir -p $(SERVER_DIR)/.bin/python $(SERVER_DIR)/.bin/tmp
+	@curl -fsSL -o "$(SERVER_DIR)/.bin/tmp/yamllint-$(YAMLLINT_VERSION)-py3-none-any.whl" \
+		"https://github.com/adrienverge/yamllint/releases/download/v$(YAMLLINT_VERSION)/yamllint-$(YAMLLINT_VERSION)-py3-none-any.whl"
+	@python3 -m pip install --quiet --upgrade --target $(SERVER_DIR)/.bin/python \
+		"$(SERVER_DIR)/.bin/tmp/yamllint-$(YAMLLINT_VERSION)-py3-none-any.whl"
+	@printf '%s\n' '#!/usr/bin/env bash' \
+		'export PYTHONPATH="$$(cd "$$(dirname "$$0")" && pwd)/python$${PYTHONPATH:+:$$PYTHONPATH}"' \
+		'exec python3 -m yamllint "$$@"' > $(SERVER_DIR)/.bin/yamllint
+	@chmod +x $(SERVER_DIR)/.bin/yamllint
+	@rm -rf $(SERVER_DIR)/.bin/tmp/
+
+$(SERVER_DIR)/.bin/jq: JQ_VERSION := 1.7
+$(SERVER_DIR)/.bin/jq: JQ_PLATFORM := $(shell if [ `uname` = "Darwin" ]; then echo "macos"; else echo "linux"; fi)
+$(SERVER_DIR)/.bin/jq: JQ_ARCH := $(shell uname -m | sed -e 's/x86_64/amd64/' -e 's/aarch64/arm64/')
+$(SERVER_DIR)/.bin/jq:
+	@mkdir -p $(SERVER_DIR)/.bin/
+	@curl -fsSL -o $(SERVER_DIR)/.bin/jq https://github.com/jqlang/jq/releases/download/jq-$(JQ_VERSION)/jq-$(JQ_PLATFORM)-$(JQ_ARCH)
+	@chmod +x $(SERVER_DIR)/.bin/jq

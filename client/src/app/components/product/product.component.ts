@@ -1,4 +1,4 @@
-import { Component, computed, OnInit, signal } from "@angular/core";
+import { Component, computed, OnDestroy, OnInit, signal } from "@angular/core";
 import { MatButtonModule } from "@angular/material/button";
 import { MatDialog, MatDialogModule } from "@angular/material/dialog";
 import { MatFormFieldModule } from "@angular/material/form-field";
@@ -11,6 +11,7 @@ import {
   GridReadyEvent,
   themeQuartz
 } from "ag-grid-community";
+import { Subscription } from "rxjs";
 
 import {
   Category,
@@ -45,7 +46,8 @@ type CategoryFilter = Category | "ALL";
   templateUrl: "./product.component.html",
   styleUrl: "./product.component.css"
 })
-export class ProductComponent implements OnInit {
+export class ProductComponent implements OnInit, OnDestroy {
+  private readonly subscriptions: Subscription[] = [];
   protected readonly products = signal<Product[]>([]);
   protected readonly searchQuery = signal("");
   protected readonly selectedCategory = signal<CategoryFilter>("ALL");
@@ -143,6 +145,12 @@ export class ProductComponent implements OnInit {
     this.loadProducts();
   }
 
+  ngOnDestroy() {
+    for (const subscription of this.subscriptions) {
+      subscription.unsubscribe();
+    }
+  }
+
   onGridReady(e: GridReadyEvent) {
     console.log(e.type);
   }
@@ -151,7 +159,7 @@ export class ProductComponent implements OnInit {
     this.isLoading.set(true);
     this.errorMessage.set(null);
 
-    this.productService.getProducts().subscribe({
+    const sub = this.productService.getProducts().subscribe({
       next: (items) => {
         this.products.set(items);
         this.isLoading.set(false);
@@ -161,34 +169,42 @@ export class ProductComponent implements OnInit {
         this.isLoading.set(false);
       }
     });
+    this.subscriptions.push(sub);
   }
 
   openCreateDialog() {
-    this.openProductDialog({ mode: "create" }).subscribe((payload) => {
-      if (payload == null) {
-        return;
-      }
-
-      this.errorMessage.set(null);
-      this.productService.createProduct(payload).subscribe({
-        next: (created) => {
-          this.products.update((items) => [...items, created]);
-        },
-        error: (error: unknown) => {
-          this.errorMessage.set(this.toErrorMessage(error));
+    const dialogSub = this.openProductDialog({ mode: "create" }).subscribe(
+      (payload) => {
+        if (payload == null) {
+          return;
         }
-      });
-    });
+
+        this.errorMessage.set(null);
+        const sub = this.productService.createProduct(payload).subscribe({
+          next: (created) => {
+            this.products.update((items) => [...items, created]);
+          },
+          error: (error: unknown) => {
+            this.errorMessage.set(this.toErrorMessage(error));
+          }
+        });
+        this.subscriptions.push(sub);
+      }
+    );
+    this.subscriptions.push(dialogSub);
   }
 
   openEditDialog(product: Product) {
-    this.openProductDialog({ mode: "edit", product }).subscribe((payload) => {
-      if (payload == null) {
-        return;
-      }
+    const sub = this.openProductDialog({ mode: "edit", product }).subscribe(
+      (payload) => {
+        if (payload == null) {
+          return;
+        }
 
-      this.saveProductUpdate(product.id, payload);
-    });
+        this.saveProductUpdate(product.id, payload);
+      }
+    );
+    this.subscriptions.push(sub);
   }
 
   private openProductDialog(dialogData: ProductDialogData) {
@@ -210,7 +226,7 @@ export class ProductComponent implements OnInit {
   deleteProduct(product: Product) {
     this.errorMessage.set(null);
 
-    this.productService.deleteProduct(product.id).subscribe({
+    const sub = this.productService.deleteProduct(product.id).subscribe({
       next: () => {
         this.products.update((items) =>
           items.filter((item) => item.id !== product.id)
@@ -220,6 +236,7 @@ export class ProductComponent implements OnInit {
         this.errorMessage.set(this.toErrorMessage(error));
       }
     });
+    this.subscriptions.push(sub);
   }
 
   onSearchInput(event: Event) {
@@ -234,7 +251,7 @@ export class ProductComponent implements OnInit {
   private saveProductUpdate(id: string, payload: ProductPayload) {
     this.errorMessage.set(null);
 
-    this.productService.updateProduct(id, payload).subscribe({
+    const sub = this.productService.updateProduct(id, payload).subscribe({
       next: (updated) => {
         this.products.update((items) =>
           items.map((item) => (item.id === updated.id ? updated : item))
@@ -244,6 +261,7 @@ export class ProductComponent implements OnInit {
         this.errorMessage.set(this.toErrorMessage(error));
       }
     });
+    this.subscriptions.push(sub);
   }
 
   private formatTimestamp(value: unknown): string {

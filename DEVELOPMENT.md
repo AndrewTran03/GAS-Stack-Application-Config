@@ -1,0 +1,149 @@
+# Development Guide (`GAS-Stack-Application-Config`)
+
+Welcome to **GAS-Stack-Application-Config**! This guide summarizes repository structure, local environment setup, day-to-day commands, coding standards, and our Git/PR workflow for developers.
+
+> **Note for AI Agents & Maintainers:** Detailed machine-focused instructions live in [AGENTS.md](AGENTS.md), [client/AGENTS.md](client/AGENTS.md), and [server/AGENTS.md](server/AGENTS.md) (with `CLAUDE.md` and `GEMINI.md` symlinked to each). Keep those files—and this guide—up to date whenever a PR introduces major tooling or architectural changes.
+
+---
+
+## Architecture Overview
+
+The repository is split into two decoupled subprojects:
+
+- **Frontend (`client/`)**: Angular 21 SPA using TypeScript, Angular Material, Tailwind CSS v4, AG Grid, RxJS, Pino structured logging, ESLint 9, Prettier, and Vitest.
+- **Backend (`server/`)**: Go REST API using Gin, `sqlx` + MySQL, Goose SQL migrations, Swaggo/OpenAPI docs, `golangci-lint` v2, `yamlfmt`, `yamllint`, and GNU Make.
+
+### Key Directories
+
+| Path                         | What lives here                                                                                                      |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `client/src/app/components/` | Routed Angular pages, modals, and UI components                                                                      |
+| `client/src/app/shared/`     | Shared HTTP services (`api.service.ts`), models, Pino logger, dialog utilities, and `Optional<T>`                    |
+| `server/api/`                | Shared API response helpers (`utils.go`), HTTP route handlers, DB setup, and protocol tests                          |
+| `server/internal/`           | Business logic (`*_bl.go`), MySQL data access (`*_dl.go`), mock DL (`*_dl_mock.go`), unit tests, and context helpers |
+| `server/db/migrations/`      | 5-digit Goose SQL migrations (`00001_*.sql`, etc.)                                                                   |
+| `server/docs/swagger/`       | Auto-generated Swagger/OpenAPI files (do not edit manually)                                                          |
+
+---
+
+## Prerequisites & Local Setup
+
+### 1. Required Tools
+
+- **Node.js & npm** (matching Angular 21 / `npm@10.9.4`)
+- **Go** (`go1.27+` toolchain recommended to match `golangci-lint` `v2.16.0`)
+- **Python 3 + pip** (used by root `Makefile.tools` to install `.bin/yamllint`)
+- **MySQL** (for running the backend against a persistent local database; unit and protocol tests run cleanly with mock DLs without MySQL)
+
+### 2. Backend Setup (`server/`)
+
+1. Copy the environment template and fill in your local MySQL credentials:
+   ```bash
+   cd server
+   cp .env.example .env
+   ```
+2. Install pinned local dev/lint/codegen tools into `server/.bin/` (and `.bin/gitversion` at root):
+   ```bash
+   make server-tools
+   ```
+3. Ensure your MySQL database exists (default `products_db`) and apply migrations (from repository root):
+   ```bash
+   make goose-up
+   make goose-status
+   ```
+4. Build (including Swagger generation) and start the server on `http://localhost:5001`:
+   ```bash
+   make server
+   ```
+   Swagger UI is served at `http://localhost:5001/docs/swagger/index.html`.
+
+### 3. Frontend Setup (`client/`)
+
+1. Install dependencies and start the Angular dev server (`http://localhost:4200`):
+   ```bash
+   cd client
+   npm install
+   npm start
+   ```
+
+---
+
+## Common Commands
+
+### Repository Root (`Makefile`)
+
+| Command                                       | Purpose                                                                                              |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `make init`                                   | Install root `.bin/gitversion`, `server/.bin/*` tools, `client` npm deps, and `server` Go modules    |
+| `make client-checks`                          | Run client format check, ESLint, and Vitest suite (`client-fmt-check`, `client-lint`, `client-test`) |
+| `make server-checks`                          | Run server Go + YAML format checks, Go + YAML linters, and Go tests                                  |
+| `make server-swaggo-check`                    | Verify `server/docs/swagger/` matches generated `swag init` output                                   |
+| `make build`                                  | Build both client bundle (`client-build`) and server binary (`server-build`)                         |
+| `make client-promote` / `make server-promote` | Bump `client-v*` or `server-v*` SemVer tag via `.bin/gitversion`                                     |
+
+### Frontend (`client/`)
+
+| Command                                   | Purpose                                 |
+| ----------------------------------------- | --------------------------------------- |
+| `npm start`                               | Start Angular dev server                |
+| `npm run build`                           | Production Angular bundle build         |
+| `npm run lint`                            | Run ESLint across TS and HTML templates |
+| `npm run format` / `npm run format:check` | Format or verify files with Prettier    |
+| `npm run test:ci`                         | Run Vitest unit tests once              |
+
+### Backend (run from repository root via `Makefile`)
+
+| Command                                           | Purpose                                                                            |
+| ------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `make server-tools`                               | Download/install server binaries into `server/.bin/` (plus root `.bin/gitversion`) |
+| `make server-swaggo` / `make server-swaggo-check` | Regenerate `server/docs/swagger/` or verify it matches generated output            |
+| `make server-build`                               | Regenerate Swagger docs and build `server/.build/gas-stack-server`                 |
+| `make server-fmt` / `make server-lint`            | Format Go/YAML/JSON and lint Go + YAML cleanly                                     |
+| `make server-test`                                | Run unit, protocol, and other Go tests                                             |
+| `make goose-up` / `make goose-down`               | Apply or roll back the latest Goose migration                                      |
+
+---
+
+## Coding Standards & Conventions
+
+### Versioning
+
+- Releases use **per-app SemVer git tags (`client-vX.Y.Z` and `server-vX.Y.Z`)** derived via **GitVersion** (`.bin/gitversion` via `make client-promote` / `make server-promote`), with `client/package.json` `"version"` updated to match client releases.
+
+### File Naming & Dependency Rules
+
+- **Frontend (`client/`)**:
+  - Use `kebab-case` file names with Angular suffixes (`.component.ts/.html/.css/.spec.ts`, `.service.ts`, `.model.ts`) and `app-*` element selectors.
+  - Put browser/runtime libraries in `dependencies`; put build, lint, format, type, and test tools in `devDependencies`.
+- **Backend (`server/`)**:
+  - Use `snake_case` files grouped by feature under `internal/<domain>/` (`*_bl.go`, `*_dl.go`, `*_dl_mock.go`, `*_types.go`, `*_test.go`) and `api/v1/routes/<domain>/` (`*_protocol_test.go`).
+  - Name migrations with 5-digit prefixes (`0000N_<name>.sql`).
+  - Keep Go libraries in `go.mod` and CLI/codegen tools in root `Makefile.tools`.
+
+### TypeScript / Angular Practices
+
+- Use strict `== null` / `!= null` comparisons rather than truthy/falsy checks.
+- Prefer `??` over `||` for nullish defaults.
+- Avoid `any`; keep types explicit and prefer `null` (`Optional<T>`) over `undefined`.
+- **Always clean up RxJS subscriptions manually**: when calling `.subscribe(...)` on a service or dialog `Observable` inside a component, store the `Subscription` in a `private readonly subscriptions: Subscription[] = []` array (`const sub = ...; this.subscriptions.push(sub);`) and unsubscribe every item in `ngOnDestroy()`.
+- Route API requests through `HTTPService` and log with `LoggerService` instead of `console.*`.
+
+### Go / Backend Practices
+
+- Use `log/slog` instead of the stdlib `log` package outside `main.go`.
+- Avoid shadowed `err` variables, use `fmt.Errorf(...)` rather than `errors.New(fmt.Sprintf(...))`, capitalize acronyms like `ID`, and omit trailing periods in error messages.
+- Use `context.APIContext` helpers for request parsing/validation and `apiutils.APIReturnSuccessMsg` / `APIReturnErrorMsg` for responses.
+- Regenerate `server/docs/swagger/` with `make server-swaggo` rather than editing generated files by hand.
+
+---
+
+## Git, Branches & Pull Requests
+
+- **Branch Naming**: `gas-####` (never push directly to `main`).
+- **PR Title**: `"[GAS-####] <feature title>"`
+- **PR Description**: Briefly summarize all tasks completed in the PR, along with test commands run and screenshots for UI changes.
+- **Before Requesting Review**:
+  1. Formatting and linting pass cleanly on the touched side(s).
+  2. Production builds succeed (`npm run build` / `make server-build`).
+  3. Tests pass and UI/API behavior is verified.
+  4. All CI checks in `.github/workflows/ci.yml` (`client-checks`, `server-checks`, `server-swaggo-check`, `client-build`, `server-build`) pass and a reviewer approves before merging into `main` (merges to `main` automatically promote changed `client`/`server` tags and GitHub Releases).

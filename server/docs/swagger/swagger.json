@@ -1,635 +1,635 @@
 {
-  "swagger": "2.0",
-  "info": {
-    "description": "This is the API for the GAS Stack Application.",
-    "title": "GAS Stack Application API",
-    "termsOfService": "http://swagger.io/terms/",
-    "contact": {
-      "name": "Andrew Tran",
-      "url": "http://github.com/AndrewTran03",
-      "email": "your_email@example.com"
+    "swagger": "2.0",
+    "info": {
+        "description": "This is the API for the GAS Stack Application.",
+        "title": "GAS Stack Application API",
+        "termsOfService": "http://swagger.io/terms/",
+        "contact": {
+            "name": "Andrew Tran",
+            "url": "http://github.com/AndrewTran03",
+            "email": "your_email@example.com"
+        },
+        "license": {
+            "name": "MIT",
+            "url": "https://opensource.org/licenses/MIT"
+        },
+        "version": "1.0"
     },
-    "license": {
-      "name": "MIT",
-      "url": "https://opensource.org/licenses/MIT"
+    "host": "localhost:5001",
+    "basePath": "/api/v1",
+    "paths": {
+        "/products": {
+            "get": {
+                "description": "Returns a list of all grocery store products",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Products"
+                ],
+                "summary": "Get all grocery products",
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/utils.APISuccessResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "response": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/product.Product"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/utils.APIErrorResponse"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "description": "Creates a new grocery store product and returns the created object",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Products"
+                ],
+                "summary": "Insert a new grocery product",
+                "parameters": [
+                    {
+                        "description": "New Product",
+                        "name": "product",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/product.Product"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Product successfully created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/utils.APISuccessResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "response": {
+                                            "$ref": "#/definitions/product.Product"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request body",
+                        "schema": {
+                            "$ref": "#/definitions/utils.APIErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/utils.APIErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/products/{id}": {
+            "get": {
+                "description": "Returns a grocery store product object by its ID",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Products"
+                ],
+                "summary": "Get a grocery product by ID",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Product ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/utils.APISuccessResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "response": {
+                                            "$ref": "#/definitions/product.Product"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid ID supplied",
+                        "schema": {
+                            "$ref": "#/definitions/utils.APIErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Product not found",
+                        "schema": {
+                            "$ref": "#/definitions/utils.APIErrorResponse"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "description": "Updates an existing grocery store product by ID and returns the updated object",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Products"
+                ],
+                "summary": "Update an existing grocery product",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Product ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Updated Product",
+                        "name": "product",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/product.Product"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Product successfully updated",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/utils.APISuccessResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "response": {
+                                            "$ref": "#/definitions/product.Product"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/utils.APIErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Product not found",
+                        "schema": {
+                            "$ref": "#/definitions/utils.APIErrorResponse"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "description": "Deletes a grocery store product by ID",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Products"
+                ],
+                "summary": "Delete a grocery product",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Product ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Product deleted",
+                        "schema": {
+                            "$ref": "#/definitions/utils.APISuccessResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid ID supplied",
+                        "schema": {
+                            "$ref": "#/definitions/utils.APIErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Product not found",
+                        "schema": {
+                            "$ref": "#/definitions/utils.APIErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/space-grid": {
+            "get": {
+                "description": "Returns a list of all space launch records",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "SpaceGrid"
+                ],
+                "summary": "Get all space grid rows",
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/utils.APISuccessResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "response": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/spacegrid.SpaceRow"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/utils.APIErrorResponse"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "description": "Creates a new space launch record and returns the created object",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "SpaceGrid"
+                ],
+                "summary": "Insert a new space grid row",
+                "parameters": [
+                    {
+                        "description": "New Space Row",
+                        "name": "spaceRow",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/spacegrid.SpaceRow"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Space row created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/utils.APISuccessResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "response": {
+                                            "$ref": "#/definitions/spacegrid.SpaceRow"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request body",
+                        "schema": {
+                            "$ref": "#/definitions/utils.APIErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/utils.APIErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/space-grid/{id}": {
+            "get": {
+                "description": "Returns a space launch record by its ID",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "SpaceGrid"
+                ],
+                "summary": "Get a space grid row by ID",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Space Row ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success response",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/utils.APISuccessResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "response": {
+                                            "$ref": "#/definitions/spacegrid.SpaceRow"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid ID supplied",
+                        "schema": {
+                            "$ref": "#/definitions/utils.APIErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Space row not found",
+                        "schema": {
+                            "$ref": "#/definitions/utils.APIErrorResponse"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "description": "Updates an existing space launch record by ID and returns the updated object",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "SpaceGrid"
+                ],
+                "summary": "Update an existing space grid row",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Space Row ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Updated Space Row",
+                        "name": "spaceRow",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/spacegrid.SpaceRow"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Space row updated",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/utils.APISuccessResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "response": {
+                                            "$ref": "#/definitions/spacegrid.SpaceRow"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/utils.APIErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Space row not found",
+                        "schema": {
+                            "$ref": "#/definitions/utils.APIErrorResponse"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "description": "Deletes a space launch record by ID",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "SpaceGrid"
+                ],
+                "summary": "Delete a space grid row",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Space Row ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Space row deleted",
+                        "schema": {
+                            "$ref": "#/definitions/utils.APISuccessResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid ID supplied",
+                        "schema": {
+                            "$ref": "#/definitions/utils.APIErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Space row not found",
+                        "schema": {
+                            "$ref": "#/definitions/utils.APIErrorResponse"
+                        }
+                    }
+                }
+            }
+        }
     },
-    "version": "1.0"
-  },
-  "host": "localhost:5001",
-  "basePath": "/api/v1",
-  "paths": {
-    "/products": {
-      "get": {
-        "description": "Returns a list of all grocery store products",
-        "consumes": [
-          "application/json"
-        ],
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "Products"
-        ],
-        "summary": "Get all grocery products",
-        "responses": {
-          "200": {
-            "description": "Success response",
-            "schema": {
-              "allOf": [
-                {
-                  "$ref": "#/definitions/utils.APISuccessResponse"
-                },
-                {
-                  "type": "object",
-                  "properties": {
-                    "response": {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/definitions/product.Product"
-                      }
-                    }
-                  }
-                }
-              ]
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "schema": {
-              "$ref": "#/definitions/utils.APIErrorResponse"
-            }
-          }
-        }
-      },
-      "post": {
-        "description": "Creates a new grocery store product and returns the created object",
-        "consumes": [
-          "application/json"
-        ],
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "Products"
-        ],
-        "summary": "Insert a new grocery product",
-        "parameters": [
-          {
-            "description": "New Product",
-            "name": "product",
-            "in": "body",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/product.Product"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "Product successfully created",
-            "schema": {
-              "allOf": [
-                {
-                  "$ref": "#/definitions/utils.APISuccessResponse"
-                },
-                {
-                  "type": "object",
-                  "properties": {
-                    "response": {
-                      "$ref": "#/definitions/product.Product"
-                    }
-                  }
-                }
-              ]
-            }
-          },
-          "400": {
-            "description": "Invalid request body",
-            "schema": {
-              "$ref": "#/definitions/utils.APIErrorResponse"
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "schema": {
-              "$ref": "#/definitions/utils.APIErrorResponse"
-            }
-          }
-        }
-      }
-    },
-    "/products/{id}": {
-      "get": {
-        "description": "Returns a grocery store product object by its ID",
-        "consumes": [
-          "application/json"
-        ],
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "Products"
-        ],
-        "summary": "Get a grocery product by ID",
-        "parameters": [
-          {
+    "definitions": {
+        "product.Category": {
             "type": "string",
-            "description": "Product ID",
-            "name": "id",
-            "in": "path",
-            "required": true
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success response",
-            "schema": {
-              "allOf": [
-                {
-                  "$ref": "#/definitions/utils.APISuccessResponse"
+            "enum": [
+                "FRUIT",
+                "VEGETABLE",
+                "GRAIN",
+                "DAIRY",
+                "MISC."
+            ],
+            "x-enum-varnames": [
+                "CategoryFruit",
+                "CategoryVegetable",
+                "CategoryGrain",
+                "CategoryDairy",
+                "CategoryMisc"
+            ]
+        },
+        "product.Product": {
+            "type": "object",
+            "properties": {
+                "category": {
+                    "$ref": "#/definitions/product.Category"
                 },
-                {
-                  "type": "object",
-                  "properties": {
-                    "response": {
-                      "$ref": "#/definitions/product.Product"
-                    }
-                  }
-                }
-              ]
-            }
-          },
-          "400": {
-            "description": "Invalid ID supplied",
-            "schema": {
-              "$ref": "#/definitions/utils.APIErrorResponse"
-            }
-          },
-          "404": {
-            "description": "Product not found",
-            "schema": {
-              "$ref": "#/definitions/utils.APIErrorResponse"
-            }
-          }
-        }
-      },
-      "put": {
-        "description": "Updates an existing grocery store product by ID and returns the updated object",
-        "consumes": [
-          "application/json"
-        ],
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "Products"
-        ],
-        "summary": "Update an existing grocery product",
-        "parameters": [
-          {
-            "type": "string",
-            "description": "Product ID",
-            "name": "id",
-            "in": "path",
-            "required": true
-          },
-          {
-            "description": "Updated Product",
-            "name": "product",
-            "in": "body",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/product.Product"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Product successfully updated",
-            "schema": {
-              "allOf": [
-                {
-                  "$ref": "#/definitions/utils.APISuccessResponse"
+                "createdAt": {
+                    "type": "string"
                 },
-                {
-                  "type": "object",
-                  "properties": {
-                    "response": {
-                      "$ref": "#/definitions/product.Product"
-                    }
-                  }
-                }
-              ]
-            }
-          },
-          "400": {
-            "description": "Invalid request",
-            "schema": {
-              "$ref": "#/definitions/utils.APIErrorResponse"
-            }
-          },
-          "404": {
-            "description": "Product not found",
-            "schema": {
-              "$ref": "#/definitions/utils.APIErrorResponse"
-            }
-          }
-        }
-      },
-      "delete": {
-        "description": "Deletes a grocery store product by ID",
-        "consumes": [
-          "application/json"
-        ],
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "Products"
-        ],
-        "summary": "Delete a grocery product",
-        "parameters": [
-          {
-            "type": "string",
-            "description": "Product ID",
-            "name": "id",
-            "in": "path",
-            "required": true
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Product deleted",
-            "schema": {
-              "$ref": "#/definitions/utils.APISuccessResponse"
-            }
-          },
-          "400": {
-            "description": "Invalid ID supplied",
-            "schema": {
-              "$ref": "#/definitions/utils.APIErrorResponse"
-            }
-          },
-          "404": {
-            "description": "Product not found",
-            "schema": {
-              "$ref": "#/definitions/utils.APIErrorResponse"
-            }
-          }
-        }
-      }
-    },
-    "/space-grid": {
-      "get": {
-        "description": "Returns a list of all space launch records",
-        "consumes": [
-          "application/json"
-        ],
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "SpaceGrid"
-        ],
-        "summary": "Get all space grid rows",
-        "responses": {
-          "200": {
-            "description": "Success response",
-            "schema": {
-              "allOf": [
-                {
-                  "$ref": "#/definitions/utils.APISuccessResponse"
+                "id": {
+                    "type": "string"
                 },
-                {
-                  "type": "object",
-                  "properties": {
-                    "response": {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/definitions/spacegrid.SpaceRow"
-                      }
-                    }
-                  }
-                }
-              ]
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "schema": {
-              "$ref": "#/definitions/utils.APIErrorResponse"
-            }
-          }
-        }
-      },
-      "post": {
-        "description": "Creates a new space launch record and returns the created object",
-        "consumes": [
-          "application/json"
-        ],
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "SpaceGrid"
-        ],
-        "summary": "Insert a new space grid row",
-        "parameters": [
-          {
-            "description": "New Space Row",
-            "name": "spaceRow",
-            "in": "body",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/spacegrid.SpaceRow"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "Space row created",
-            "schema": {
-              "allOf": [
-                {
-                  "$ref": "#/definitions/utils.APISuccessResponse"
+                "isPerishable": {
+                    "type": "boolean"
                 },
-                {
-                  "type": "object",
-                  "properties": {
-                    "response": {
-                      "$ref": "#/definitions/spacegrid.SpaceRow"
-                    }
-                  }
-                }
-              ]
-            }
-          },
-          "400": {
-            "description": "Invalid request body",
-            "schema": {
-              "$ref": "#/definitions/utils.APIErrorResponse"
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "schema": {
-              "$ref": "#/definitions/utils.APIErrorResponse"
-            }
-          }
-        }
-      }
-    },
-    "/space-grid/{id}": {
-      "get": {
-        "description": "Returns a space launch record by its ID",
-        "consumes": [
-          "application/json"
-        ],
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "SpaceGrid"
-        ],
-        "summary": "Get a space grid row by ID",
-        "parameters": [
-          {
-            "type": "string",
-            "description": "Space Row ID",
-            "name": "id",
-            "in": "path",
-            "required": true
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success response",
-            "schema": {
-              "allOf": [
-                {
-                  "$ref": "#/definitions/utils.APISuccessResponse"
+                "lastUpdatedAt": {
+                    "type": "string"
                 },
-                {
-                  "type": "object",
-                  "properties": {
-                    "response": {
-                      "$ref": "#/definitions/spacegrid.SpaceRow"
-                    }
-                  }
-                }
-              ]
-            }
-          },
-          "400": {
-            "description": "Invalid ID supplied",
-            "schema": {
-              "$ref": "#/definitions/utils.APIErrorResponse"
-            }
-          },
-          "404": {
-            "description": "Space row not found",
-            "schema": {
-              "$ref": "#/definitions/utils.APIErrorResponse"
-            }
-          }
-        }
-      },
-      "put": {
-        "description": "Updates an existing space launch record by ID and returns the updated object",
-        "consumes": [
-          "application/json"
-        ],
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "SpaceGrid"
-        ],
-        "summary": "Update an existing space grid row",
-        "parameters": [
-          {
-            "type": "string",
-            "description": "Space Row ID",
-            "name": "id",
-            "in": "path",
-            "required": true
-          },
-          {
-            "description": "Updated Space Row",
-            "name": "spaceRow",
-            "in": "body",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/spacegrid.SpaceRow"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Space row updated",
-            "schema": {
-              "allOf": [
-                {
-                  "$ref": "#/definitions/utils.APISuccessResponse"
+                "name": {
+                    "type": "string"
                 },
-                {
-                  "type": "object",
-                  "properties": {
-                    "response": {
-                      "$ref": "#/definitions/spacegrid.SpaceRow"
-                    }
-                  }
+                "price": {
+                    "type": "number"
                 }
-              ]
             }
-          },
-          "400": {
-            "description": "Invalid request",
-            "schema": {
-              "$ref": "#/definitions/utils.APIErrorResponse"
+        },
+        "spacegrid.SpaceRow": {
+            "type": "object",
+            "properties": {
+                "company": {
+                    "type": "string"
+                },
+                "date": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "location": {
+                    "type": "string"
+                },
+                "mission": {
+                    "type": "string"
+                },
+                "price": {
+                    "type": "number"
+                },
+                "rocket": {
+                    "type": "string"
+                },
+                "successful": {
+                    "type": "boolean"
+                },
+                "time": {
+                    "type": "string"
+                }
             }
-          },
-          "404": {
-            "description": "Space row not found",
-            "schema": {
-              "$ref": "#/definitions/utils.APIErrorResponse"
+        },
+        "utils.APIErrorResponse": {
+            "type": "object",
+            "properties": {
+                "error": {
+                    "type": "string"
+                }
             }
-          }
+        },
+        "utils.APISuccessResponse": {
+            "type": "object",
+            "properties": {
+                "response": {}
+            }
         }
-      },
-      "delete": {
-        "description": "Deletes a space launch record by ID",
-        "consumes": [
-          "application/json"
-        ],
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "SpaceGrid"
-        ],
-        "summary": "Delete a space grid row",
-        "parameters": [
-          {
-            "type": "string",
-            "description": "Space Row ID",
-            "name": "id",
-            "in": "path",
-            "required": true
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Space row deleted",
-            "schema": {
-              "$ref": "#/definitions/utils.APISuccessResponse"
-            }
-          },
-          "400": {
-            "description": "Invalid ID supplied",
-            "schema": {
-              "$ref": "#/definitions/utils.APIErrorResponse"
-            }
-          },
-          "404": {
-            "description": "Space row not found",
-            "schema": {
-              "$ref": "#/definitions/utils.APIErrorResponse"
-            }
-          }
-        }
-      }
     }
-  },
-  "definitions": {
-    "product.Category": {
-      "type": "string",
-      "enum": [
-        "FRUIT",
-        "VEGETABLE",
-        "GRAIN",
-        "DAIRY",
-        "MISC."
-      ],
-      "x-enum-varnames": [
-        "CategoryFruit",
-        "CategoryVegetable",
-        "CategoryGrain",
-        "CategoryDairy",
-        "CategoryMisc"
-      ]
-    },
-    "product.Product": {
-      "type": "object",
-      "properties": {
-        "category": {
-          "$ref": "#/definitions/product.Category"
-        },
-        "createdAt": {
-          "type": "string"
-        },
-        "id": {
-          "type": "string"
-        },
-        "isPerishable": {
-          "type": "boolean"
-        },
-        "lastUpdatedAt": {
-          "type": "string"
-        },
-        "name": {
-          "type": "string"
-        },
-        "price": {
-          "type": "number"
-        }
-      }
-    },
-    "spacegrid.SpaceRow": {
-      "type": "object",
-      "properties": {
-        "company": {
-          "type": "string"
-        },
-        "date": {
-          "type": "string"
-        },
-        "id": {
-          "type": "string"
-        },
-        "location": {
-          "type": "string"
-        },
-        "mission": {
-          "type": "string"
-        },
-        "price": {
-          "type": "number"
-        },
-        "rocket": {
-          "type": "string"
-        },
-        "successful": {
-          "type": "boolean"
-        },
-        "time": {
-          "type": "string"
-        }
-      }
-    },
-    "utils.APIErrorResponse": {
-      "type": "object",
-      "properties": {
-        "error": {
-          "type": "string"
-        }
-      }
-    },
-    "utils.APISuccessResponse": {
-      "type": "object",
-      "properties": {
-        "response": {}
-      }
-    }
-  }
 }

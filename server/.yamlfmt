@@ -13,3 +13,5 @@ include:
 exclude:
   - "*.yml"
   - "*.yaml"
+  - ".bin/**"
+  - "docs/swagger/**"

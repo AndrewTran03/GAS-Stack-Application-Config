@@ -1,13 +1,15 @@
 ---
 extends: default
 
-ignore: |
-  .github
-  .gitlab
-  .gitlab-ci.yml
-  .terragrunt
-  .venv
-  .golangci.yml
+ignore:
+  - .github
+  - .gitlab
+  - .gitlab-ci.yml
+  - .terragrunt
+  - .venv
+  - .bin/
+  - .golangci.yml
+  - docs/swagger/
 
 # We intentionally use the C locale and not utf-8 because we use `sorted()` in
 # python using the C locale to generate a lot of these; use-8 collation ignores

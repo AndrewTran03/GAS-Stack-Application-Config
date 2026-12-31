@@ -24,7 +24,9 @@ export class DisplayService {
       {
         disableClose: true,
         ...matDialogStyleProperties,
-        data: errorModalData
+        data: {
+          ...errorModalData
+        }
       }
     );
   }

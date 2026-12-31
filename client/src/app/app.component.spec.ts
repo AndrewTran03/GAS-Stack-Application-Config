@@ -1,11 +1,13 @@
 import { TestBed } from "@angular/core/testing";
+import { provideRouter } from "@angular/router";
 
 import { AppComponent } from "./app.component";
 
 describe("App", () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [AppComponent]
+      imports: [AppComponent],
+      providers: [provideRouter([])]
     }).compileComponents();
   });
 
@@ -15,12 +17,10 @@ describe("App", () => {
     expect(app).toBeTruthy();
   });
 
-  it("should render title", async () => {
+  it("should render home placeholder", async () => {
     const fixture = TestBed.createComponent(AppComponent);
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector("h1")?.textContent).toContain(
-      "Hello, gas-angular-frontend"
-    );
+    expect(compiled.querySelector("p")?.textContent).toContain("Home works!");
   });
 });
