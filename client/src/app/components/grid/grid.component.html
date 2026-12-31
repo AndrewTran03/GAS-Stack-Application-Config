@@ -1,0 +1,23 @@
+<div class="flex flex-col gap-4 p-4">
+  <div class="flex items-center justify-between">
+    <p class="text-lg font-semibold">grid works!</p>
+    <button
+      color="primary"
+      mat-flat-button
+      type="button"
+      (click)="showSuccessModal({ name: 'Andrew' })"
+    >
+      Show User Modal
+    </button>
+  </div>
+
+  <ag-grid-angular
+    class="ag-theme-alpine h-[550px] w-full"
+    [columnDefs]="colDefs"
+    [defaultColDef]="defaultColDef"
+    [rowData]="rowData()"
+    (findChanged)="onGridFindChanged($event)"
+    (gridReady)="onGridReady($event)"
+    (rowClicked)="onRowClicked($event)"
+  />
+</div>

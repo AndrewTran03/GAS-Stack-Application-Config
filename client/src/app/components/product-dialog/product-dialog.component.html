@@ -1,0 +1,60 @@
+<h2 mat-dialog-title>
+  {{
+    data.mode === "create" ? "Add Grocery Product" : "Edit Grocery Product"
+  }}
+</h2>
+
+<form [formGroup]="productForm" (ngSubmit)="handleSubmit()">
+  <mat-dialog-content class="flex flex-col gap-4 pt-2">
+    <mat-form-field appearance="outline">
+      <mat-label>Product Name</mat-label>
+      <input
+        formControlName="name"
+        matInput
+        placeholder="e.g., Honeycrisp Apples"
+      />
+      @if (nameControl.invalid && nameControl.touched) {
+        <mat-error>{{ getNameErrorMessage() }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Category</mat-label>
+      <mat-select formControlName="category">
+        @for (category of categories; track category) {
+          <mat-option [value]="category">{{ category }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Price ($)</mat-label>
+      <input
+        formControlName="price"
+        matInput
+        step="0.01"
+        type="number"
+        [min]="MIN_PRICE"
+      />
+      @if (priceControl.invalid && priceControl.touched) {
+        <mat-error>{{ getPriceErrorMessage() }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-checkbox formControlName="isPerishable">
+      Perishable item
+    </mat-checkbox>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" (click)="handleCancel()">Cancel</button>
+    <button
+      color="primary"
+      mat-flat-button
+      type="submit"
+      [disabled]="isSubmitDisabled()"
+    >
+      {{ data.mode === "create" ? "Create" : "Save Changes" }}
+    </button>
+  </mat-dialog-actions>
+</form>

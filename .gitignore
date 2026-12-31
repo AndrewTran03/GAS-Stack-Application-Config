@@ -1,0 +1,34 @@
+# Dependencies
+node_modules/
+
+# Build & Cache outputs
+dist/
+tmp/
+out-tsc/
+.angular/
+.build/
+coverage/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.idea/
+*.swp
+*.swo
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.history/*
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*

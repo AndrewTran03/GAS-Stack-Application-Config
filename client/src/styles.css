@@ -1,0 +1,21 @@
+/* You can add global styles to this file, and also import other style files */
+
+@import "tailwindcss";
+
+/* Prevent Tailwind Preflight's global `border-style: solid` from drawing a vertical line on Material outline fields */
+.mdc-notched-outline__notch {
+  border-right-style: none;
+}
+
+[dir="rtl"] .mdc-notched-outline__notch {
+  border-left-style: none;
+}
+
+html,
+body {
+  height: 100%;
+}
+body {
+  margin: 0;
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+}

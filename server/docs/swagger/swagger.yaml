@@ -1,0 +1,253 @@
+basePath: /api/v1
+definitions:
+  product.Category:
+    enum:
+    - FRUIT
+    - VEGETABLE
+    - GRAIN
+    - DAIRY
+    - MISC.
+    type: string
+    x-enum-varnames:
+    - CategoryFruit
+    - CategoryVegetable
+    - CategoryGrain
+    - CategoryDairy
+    - CategoryMisc
+  product.Product:
+    properties:
+      category:
+        $ref: '#/definitions/product.Category'
+      createdAt:
+        type: string
+      id:
+        type: string
+      isPerishable:
+        type: boolean
+      lastUpdatedAt:
+        type: string
+      name:
+        type: string
+      price:
+        type: number
+    type: object
+  utils.APIErrorResponse:
+    properties:
+      error:
+        type: string
+    type: object
+  utils.APISuccessResponse:
+    properties:
+      response: {}
+    type: object
+host: localhost:5001
+info:
+  contact:
+    email: your_email@example.com
+    name: Andrew Tran
+    url: http://github.com/AndrewTran03
+  description: This is the API for the GAS Stack Application.
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+  termsOfService: http://swagger.io/terms/
+  title: GAS Stack Application API
+  version: "1.0"
+paths:
+  /products:
+    get:
+      consumes:
+      - application/json
+      description: Returns a list of all grocery store products
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success response
+          schema:
+            allOf:
+            - $ref: '#/definitions/utils.APISuccessResponse'
+            - properties:
+                response:
+                  items:
+                    $ref: '#/definitions/product.Product'
+                  type: array
+              type: object
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/utils.APIErrorResponse'
+      summary: Get all grocery products
+      tags:
+      - Products
+    post:
+      consumes:
+      - application/json
+      description: Creates a new grocery store product and returns the created object
+      parameters:
+      - description: New Product
+        in: body
+        name: product
+        required: true
+        schema:
+          $ref: '#/definitions/product.Product'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Product successfully created
+          schema:
+            allOf:
+            - $ref: '#/definitions/utils.APISuccessResponse'
+            - properties:
+                response:
+                  $ref: '#/definitions/product.Product'
+              type: object
+        "400":
+          description: Invalid request body
+          schema:
+            $ref: '#/definitions/utils.APIErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/utils.APIErrorResponse'
+      summary: Insert a new grocery product
+      tags:
+      - Products
+  /products/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Deletes a grocery store product by ID
+      parameters:
+      - description: Product ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Product deleted
+          schema:
+            $ref: '#/definitions/utils.APISuccessResponse'
+        "400":
+          description: Invalid ID supplied
+          schema:
+            $ref: '#/definitions/utils.APIErrorResponse'
+        "404":
+          description: Product not found
+          schema:
+            $ref: '#/definitions/utils.APIErrorResponse'
+      summary: Delete a grocery product
+      tags:
+      - Products
+    get:
+      consumes:
+      - application/json
+      description: Returns a grocery store product object by its ID
+      parameters:
+      - description: Product ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success response
+          schema:
+            allOf:
+            - $ref: '#/definitions/utils.APISuccessResponse'
+            - properties:
+                response:
+                  $ref: '#/definitions/product.Product'
+              type: object
+        "400":
+          description: Invalid ID supplied
+          schema:
+            $ref: '#/definitions/utils.APIErrorResponse'
+        "404":
+          description: Product not found
+          schema:
+            $ref: '#/definitions/utils.APIErrorResponse'
+      summary: Get a grocery product by ID
+      tags:
+      - Products
+    put:
+      consumes:
+      - application/json
+      description: Updates an existing grocery store product by ID and returns the
+        updated object
+      parameters:
+      - description: Product ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Updated Product
+        in: body
+        name: product
+        required: true
+        schema:
+          $ref: '#/definitions/product.Product'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Product successfully updated
+          schema:
+            allOf:
+            - $ref: '#/definitions/utils.APISuccessResponse'
+            - properties:
+                response:
+                  $ref: '#/definitions/product.Product'
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/utils.APIErrorResponse'
+        "404":
+          description: Product not found
+          schema:
+            $ref: '#/definitions/utils.APIErrorResponse'
+      summary: Update an existing grocery product
+      tags:
+      - Products
+  /products/test/{id}:
+    get:
+      consumes:
+      - application/json
+      description: Returns a test grocery store product object by its ID
+      parameters:
+      - description: Product ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success response
+          schema:
+            allOf:
+            - $ref: '#/definitions/utils.APISuccessResponse'
+            - properties:
+                response:
+                  $ref: '#/definitions/product.Product'
+              type: object
+        "400":
+          description: Invalid ID supplied
+          schema:
+            $ref: '#/definitions/utils.APIErrorResponse'
+        "404":
+          description: Product not found
+          schema:
+            $ref: '#/definitions/utils.APIErrorResponse'
+      summary: Get a test grocery product by ID
+      tags:
+      - Products
+swagger: "2.0"

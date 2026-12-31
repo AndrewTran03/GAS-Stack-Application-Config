@@ -1,0 +1,76 @@
+<div class="mx-auto flex max-w-7xl flex-col gap-4 p-6">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold">Grocery Store Inventory</h1>
+      <p class="text-sm text-gray-600">
+        Showing {{ filteredProducts().length }} of {{ products().length }} items
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-3">
+      <button
+        mat-stroked-button
+        type="button"
+        [disabled]="isLoading()"
+        (click)="loadProducts()"
+      >
+        {{ isLoading() ? "Loading..." : "Refresh" }}
+      </button>
+      <button
+        color="primary"
+        mat-flat-button
+        type="button"
+        (click)="openCreateDialog()"
+      >
+        + Add Grocery Item
+      </button>
+    </div>
+  </div>
+
+  <div class="flex flex-wrap items-center gap-4">
+    <mat-form-field appearance="outline" class="min-w-[260px] flex-1">
+      <mat-label>Search items</mat-label>
+      <input
+        matInput
+        placeholder="Filter by ID, name, category..."
+        [value]="searchQuery()"
+        (input)="onSearchInput($event)"
+      />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="w-52">
+      <mat-label>Category</mat-label>
+      <mat-select
+        [value]="selectedCategory()"
+        (selectionChange)="selectedCategory.set($event.value)"
+      >
+        <mat-option value="ALL">All Categories</mat-option>
+        @for (category of categories; track category) {
+          <mat-option [value]="category">{{ category }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  @if (errorMessage(); as error) {
+    <div
+      class="flex items-center justify-between rounded border border-red-300 bg-red-50 px-4 py-2 text-sm text-red-800"
+    >
+      <span>{{ error }}</span>
+      <button mat-button type="button" (click)="dismissError()">Dismiss</button>
+    </div>
+  }
+
+  <ag-grid-angular
+    class="h-[540px] w-full"
+    [columnDefs]="colDefs"
+    [defaultColDef]="defaultColDef"
+    [getRowId]="getRowId"
+    [pagination]="true"
+    [paginationPageSize]="10"
+    [paginationPageSizeSelector]="paginationPageSizeSelector"
+    [quickFilterText]="searchQuery()"
+    [rowData]="filteredProducts()"
+    [theme]="gridTheme"
+  />
+</div>
