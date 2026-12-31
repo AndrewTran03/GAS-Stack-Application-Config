@@ -1,7 +1,40 @@
+.bin/gitversion: GV_VERSION := v1.1.31
+.bin/gitversion: GV_PLATFORM := $(shell uname | tr '[:upper:]' '[:lower:]')
+.bin/gitversion: GV_ARCH := $(shell uname -m | sed -e 's/x86_64/amd64/' -e 's/aarch64/arm64/')
+.bin/gitversion:
+	@mkdir -p .bin/
+	@curl -fsSL -o .bin/gitversion https://github.com/screwdriver-cd/gitversion/releases/download/${GV_VERSION}/gitversion_${GV_PLATFORM}_${GV_ARCH}
+	@chmod +x .bin/gitversion
+
 .bin/goose: GOOSE_VERSION := v3.30.2
 .bin/goose: GOOSE_PLATFORM := $(shell uname | tr '[:upper:]' '[:lower:]')
-.bin/goose: GOOSE_ARCH := $(shell uname -m | sed -e 's/x86_64/amd64/' -e 's/aarch64/arm64/')
+.bin/goose: GOOSE_ARCH := $(shell uname -m | sed -e 's/aarch64/arm64/')
 .bin/goose:
 	@mkdir -p .bin/
 	@curl -fsSL -o .bin/goose https://github.com/pressly/goose/releases/download/${GOOSE_VERSION}/goose_${GOOSE_PLATFORM}_${GOOSE_ARCH}
 	@chmod +x .bin/goose
+
+.bin/swag: SWAG_VERSION := v1.16.6
+.bin/swag: SWAG_PLATFORM := $(shell uname | tr '[:upper:]' '[:lower:]')
+.bin/swag: SWAG_ARCH := $(shell uname -m | sed -e 's/aarch64/arm64/')
+.bin/swag:
+	@mkdir -p .bin/
+	@GOOS=$(SWAG_PLATFORM) GOARCH=$(SWAG_ARCH) @GOBIN=$(CURDIR)/.bin go install github.com/swaggo/swag/cmd/swag@$(SWAG_VERSION)
+
+.bin/goimports: GI_VERSION := v0.33.0
+.bin/goimports: GI_PLATFORM := $(shell uname | tr '[:upper:]' '[:lower:]')
+.bin/goimports: GI_ARCH := $(shell uname -m | sed -e 's/x86_64/amd64/' -e 's/aarch64/arm64/')
+.bin/goimports:
+	@mkdir -p .bin/
+	@GOOS=$(GI_PLATFORM) GOARCH=$(GI_ARCH) GOBIN=$(CURDIR)/.bin go install golang.org/x/tools/cmd/goimports@$(GI_VERSION)
+
+.bin/golangci-lint: GL_VERSION := 2.11.4
+.bin/golangci-lint: GL_PLATFORM := $(shell uname | tr '[:upper:]' '[:lower:]')
+.bin/golangci-lint: GL_ARCH := $(shell uname -m | sed -e 's/x86_64/amd64/' -e 's/aarch64/arm64/')
+.bin/golangci-lint:
+	@mkdir -p .bin/tmp/
+	@curl -fsSL -o .bin/tmp/golangci-lint.tar.gz https://github.com/golangci/golangci-lint/releases/download/v${GL_VERSION}/golangci-lint-${GL_VERSION}-${GL_PLATFORM}-${GL_ARCH}.tar.gz
+	@tar -xzf .bin/tmp/golangci-lint.tar.gz -C .bin/tmp
+	@mv .bin/tmp/golangci-lint-${GL_VERSION}-${GL_PLATFORM}-${GL_ARCH}/golangci-lint .bin/golangci-lint
+	@chmod +x .bin/golangci-lint
+	@rm -rf .bin/tmp/
