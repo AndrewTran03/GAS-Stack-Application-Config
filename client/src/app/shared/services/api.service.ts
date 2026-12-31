@@ -14,8 +14,11 @@ import {
   throwError
 } from "rxjs";
 
+import { LoggerService } from "../logging/logging.service";
+import { LogField } from "../logging/logging.types";
 import { ApiResponse, ApiSuccessResponse } from "../types";
 import { API_BACKEND_URL } from "../utils/server";
+import { DisplayService } from "./display.service";
 
 export type Primitive = string | number | boolean;
 export type PlainObject = Record<
@@ -39,7 +42,11 @@ type MappedHttpOptions = Omit<HttpOptions, "params"> & {
 export class HTTPService {
   private readonly baseUrl = API_BACKEND_URL;
 
-  constructor(private readonly http: HttpClient) {}
+  constructor(
+    private readonly http: HttpClient,
+    private readonly displayService: DisplayService,
+    private readonly loggerService: LoggerService
+  ) {}
 
   get<TResponse = unknown, TParams extends PlainObject = PlainObject>(
     endpoint: string,
@@ -118,7 +125,13 @@ export class HTTPService {
       map((payload) => this.normalizeSuccessResponse<TResponse>(payload)),
       catchError((error: unknown) => {
         const message = this.extractErrorMessage(error);
-        console.error("[HTTPService]", message, error);
+        const err = error instanceof Error ? error : new Error(message);
+        this.loggerService.error(
+          "[HTTPService] Request failed",
+          LogField.string("message", message),
+          LogField.error(err)
+        );
+        this.displayService.showErrorModal(message);
         return throwError(() => new Error(message));
       })
     );

@@ -1,6 +1,8 @@
 import { Injectable } from "@angular/core";
-import { map, Observable } from "rxjs";
+import { map, Observable, tap } from "rxjs";
 
+import { LoggerService } from "../logging/logging.service";
+import { LogField } from "../logging/logging.types";
 import { SpaceRow, SpaceRowPayload } from "../models/space-grid.model";
 import { HTTPService } from "../services/api.service";
 
@@ -10,7 +12,10 @@ import { HTTPService } from "../services/api.service";
 export class SpaceGridService {
   private readonly baseEndpoint = "/api/v1/space-grid";
 
-  constructor(private readonly httpService: HTTPService) {}
+  constructor(
+    private readonly httpService: HTTPService,
+    private readonly loggerService: LoggerService
+  ) {}
 
   getSpaceRows(): Observable<SpaceRow[]> {
     return this.httpService.get<SpaceRow[]>(`${this.baseEndpoint}/`).pipe(
@@ -20,6 +25,13 @@ export class SpaceGridService {
           ...item,
           date: new Date(item.date)
         }))
+      ),
+      tap((items) =>
+        this.loggerService.debug(
+          "Fetched space rows",
+          LogField.int("count", items.length),
+          LogField.array("rows", items)
+        )
       )
     );
   }
@@ -32,7 +44,14 @@ export class SpaceGridService {
         map((item) => ({
           ...item,
           date: new Date(item.date)
-        }))
+        })),
+        tap((item) =>
+          this.loggerService.debug(
+            "Fetched space row",
+            LogField.string("id", id),
+            LogField.object("row", item)
+          )
+        )
       );
   }
 
@@ -44,7 +63,13 @@ export class SpaceGridService {
         map((item) => ({
           ...item,
           date: new Date(item.date)
-        }))
+        })),
+        tap((item) =>
+          this.loggerService.info(
+            "Created space row",
+            LogField.object("row", item)
+          )
+        )
       );
   }
 
@@ -56,7 +81,14 @@ export class SpaceGridService {
         map((item) => ({
           ...item,
           date: new Date(item.date)
-        }))
+        })),
+        tap((item) =>
+          this.loggerService.info(
+            "Updated space row",
+            LogField.string("id", id),
+            LogField.object("row", item)
+          )
+        )
       );
   }
 

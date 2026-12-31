@@ -1,6 +1,8 @@
 import { Injectable } from "@angular/core";
-import { map, Observable } from "rxjs";
+import { map, Observable, tap } from "rxjs";
 
+import { LoggerService } from "../logging/logging.service";
+import { LogField } from "../logging/logging.types";
 import { Product, ProductPayload } from "../models/product.model";
 import { HTTPService } from "../services/api.service";
 
@@ -10,7 +12,10 @@ import { HTTPService } from "../services/api.service";
 export class ProductService {
   private readonly baseEndpoint = "/api/v1/products";
 
-  constructor(private readonly httpService: HTTPService) {}
+  constructor(
+    private readonly httpService: HTTPService,
+    private readonly loggerService: LoggerService
+  ) {}
 
   getProducts(): Observable<Product[]> {
     return this.httpService.get<Product[]>(`${this.baseEndpoint}/`).pipe(
@@ -21,6 +26,13 @@ export class ProductService {
           createdAt: new Date(item.createdAt),
           lastUpdatedAt: new Date(item.lastUpdatedAt)
         }))
+      ),
+      tap((items) =>
+        this.loggerService.debug(
+          "Fetched products",
+          LogField.int("count", items.length),
+          LogField.array("products", items)
+        )
       )
     );
   }
@@ -34,7 +46,14 @@ export class ProductService {
           ...item,
           createdAt: new Date(item.createdAt),
           lastUpdatedAt: new Date(item.lastUpdatedAt)
-        }))
+        })),
+        tap((item) =>
+          this.loggerService.debug(
+            "Fetched product",
+            LogField.string("id", id),
+            LogField.object("product", item)
+          )
+        )
       );
   }
 
@@ -47,7 +66,13 @@ export class ProductService {
           ...item,
           createdAt: new Date(item.createdAt),
           lastUpdatedAt: new Date(item.lastUpdatedAt)
-        }))
+        })),
+        tap((item) =>
+          this.loggerService.info(
+            "Created product",
+            LogField.object("product", item)
+          )
+        )
       );
   }
 
@@ -60,7 +85,14 @@ export class ProductService {
           ...item,
           createdAt: new Date(item.createdAt),
           lastUpdatedAt: new Date(item.lastUpdatedAt)
-        }))
+        })),
+        tap((item) =>
+          this.loggerService.info(
+            "Updated product",
+            LogField.string("id", id),
+            LogField.object("product", item)
+          )
+        )
       );
   }
 

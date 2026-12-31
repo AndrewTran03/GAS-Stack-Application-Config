@@ -1,13 +1,14 @@
 import { Component, signal } from "@angular/core";
-import { MatAnchor, MatButton } from "@angular/material/button";
-import { RouterLinkWithHref, RouterOutlet } from "@angular/router";
+import { RouterOutlet } from "@angular/router";
+
+import { HeaderComponent } from "./components/header/header.component";
 
 @Component({
   selector: "app-root",
-  imports: [RouterOutlet, RouterLinkWithHref, MatAnchor, MatButton],
+  imports: [RouterOutlet, HeaderComponent],
   templateUrl: "./app.component.html",
   styleUrl: "./app.component.css"
 })
 export class AppComponent {
-  protected readonly title = signal("gas-angular-frontend");
+  protected readonly title = signal("GAS-angular-frontend");
 }

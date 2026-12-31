@@ -1,7 +1,7 @@
 import { Injectable } from "@angular/core";
 import { type Logger as PinoLogger } from "pino";
 
-import { type LoggingConfig } from "./logging.config";
+import { DEFAULT_LOGGING_CONFIG, type LoggingConfig } from "./logging.config";
 import { type Field, fieldsToObject } from "./logging.types";
 import { createPino } from "./pino.factory";
 
@@ -14,9 +14,7 @@ export class LoggerService {
 
   private ensureInitialized() {
     if (!this.isInitialized || this.logger == null) {
-      throw new Error(
-        "LoggerService has not been initialized. Ensure you call initialize() during the application bootstrap."
-      );
+      this.initialize(DEFAULT_LOGGING_CONFIG);
     }
   }
 

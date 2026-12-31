@@ -31,6 +31,27 @@ definitions:
       price:
         type: number
     type: object
+  spacegrid.SpaceRow:
+    properties:
+      company:
+        type: string
+      date:
+        type: string
+      id:
+        type: string
+      location:
+        type: string
+      mission:
+        type: string
+      price:
+        type: number
+      rocket:
+        type: string
+      successful:
+        type: boolean
+      time:
+        type: string
+    type: object
   utils.APIErrorResponse:
     properties:
       error:
@@ -216,13 +237,101 @@ paths:
       summary: Update an existing grocery product
       tags:
       - Products
-  /products/test/{id}:
+  /space-grid:
     get:
       consumes:
       - application/json
-      description: Returns a test grocery store product object by its ID
+      description: Returns a list of all space launch records
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success response
+          schema:
+            allOf:
+            - $ref: '#/definitions/utils.APISuccessResponse'
+            - properties:
+                response:
+                  items:
+                    $ref: '#/definitions/spacegrid.SpaceRow'
+                  type: array
+              type: object
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/utils.APIErrorResponse'
+      summary: Get all space grid rows
+      tags:
+      - SpaceGrid
+    post:
+      consumes:
+      - application/json
+      description: Creates a new space launch record and returns the created object
       parameters:
-      - description: Product ID
+      - description: New Space Row
+        in: body
+        name: spaceRow
+        required: true
+        schema:
+          $ref: '#/definitions/spacegrid.SpaceRow'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Space row created
+          schema:
+            allOf:
+            - $ref: '#/definitions/utils.APISuccessResponse'
+            - properties:
+                response:
+                  $ref: '#/definitions/spacegrid.SpaceRow'
+              type: object
+        "400":
+          description: Invalid request body
+          schema:
+            $ref: '#/definitions/utils.APIErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/utils.APIErrorResponse'
+      summary: Insert a new space grid row
+      tags:
+      - SpaceGrid
+  /space-grid/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Deletes a space launch record by ID
+      parameters:
+      - description: Space Row ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Space row deleted
+          schema:
+            $ref: '#/definitions/utils.APISuccessResponse'
+        "400":
+          description: Invalid ID supplied
+          schema:
+            $ref: '#/definitions/utils.APIErrorResponse'
+        "404":
+          description: Space row not found
+          schema:
+            $ref: '#/definitions/utils.APIErrorResponse'
+      summary: Delete a space grid row
+      tags:
+      - SpaceGrid
+    get:
+      consumes:
+      - application/json
+      description: Returns a space launch record by its ID
+      parameters:
+      - description: Space Row ID
         in: path
         name: id
         required: true
@@ -237,17 +346,57 @@ paths:
             - $ref: '#/definitions/utils.APISuccessResponse'
             - properties:
                 response:
-                  $ref: '#/definitions/product.Product'
+                  $ref: '#/definitions/spacegrid.SpaceRow'
               type: object
         "400":
           description: Invalid ID supplied
           schema:
             $ref: '#/definitions/utils.APIErrorResponse'
         "404":
-          description: Product not found
+          description: Space row not found
           schema:
             $ref: '#/definitions/utils.APIErrorResponse'
-      summary: Get a test grocery product by ID
+      summary: Get a space grid row by ID
       tags:
-      - Products
+      - SpaceGrid
+    put:
+      consumes:
+      - application/json
+      description: Updates an existing space launch record by ID and returns the updated
+        object
+      parameters:
+      - description: Space Row ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Updated Space Row
+        in: body
+        name: spaceRow
+        required: true
+        schema:
+          $ref: '#/definitions/spacegrid.SpaceRow'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Space row updated
+          schema:
+            allOf:
+            - $ref: '#/definitions/utils.APISuccessResponse'
+            - properties:
+                response:
+                  $ref: '#/definitions/spacegrid.SpaceRow'
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/utils.APIErrorResponse'
+        "404":
+          description: Space row not found
+          schema:
+            $ref: '#/definitions/utils.APIErrorResponse'
+      summary: Update an existing space grid row
+      tags:
+      - SpaceGrid
 swagger: "2.0"
