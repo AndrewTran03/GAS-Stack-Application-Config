@@ -32,12 +32,12 @@ func TestProductUnitGetProducts(t *testing.T) {
 	})
 }
 
-func TestProductUnitGetProductsById(t *testing.T) {
+func TestProductUnitGetProductsByID(t *testing.T) {
 	ctx := context.Background()
 	productBL := initUnitTests()
 
 	t.Run("should get product by valid ID", func(t *testing.T) {
-		httpStatusCode, item, err := productBL.GetProductsById(ctx, "prod-1")
+		httpStatusCode, item, err := productBL.GetProductsByID(ctx, "prod-1")
 		assert.Equal(t, http.StatusOK, httpStatusCode)
 		require.NoError(t, err)
 		require.NotNil(t, item)
@@ -45,14 +45,14 @@ func TestProductUnitGetProductsById(t *testing.T) {
 	})
 
 	t.Run("should return bad request for empty ID", func(t *testing.T) {
-		httpStatusCode, item, err := productBL.GetProductsById(ctx, "   ")
+		httpStatusCode, item, err := productBL.GetProductsByID(ctx, "   ")
 		assert.Equal(t, http.StatusBadRequest, httpStatusCode)
 		assert.Nil(t, item)
 		assert.Error(t, err)
 	})
 
 	t.Run("should return not found for non-existent ID", func(t *testing.T) {
-		httpStatusCode, item, err := productBL.GetProductsById(ctx, "missing-id")
+		httpStatusCode, item, err := productBL.GetProductsByID(ctx, "missing-id")
 		assert.Equal(t, http.StatusNotFound, httpStatusCode)
 		assert.Nil(t, item)
 		assert.Error(t, err)
@@ -143,7 +143,7 @@ func TestProductUnitUpdateProduct(t *testing.T) {
 	t.Run("success: updates product fields and preserves createdAt", func(t *testing.T) {
 		productBL := initUnitTests()
 
-		_, original, err := productBL.GetProductsById(ctx, "prod-1")
+		_, original, err := productBL.GetProductsByID(ctx, "prod-1")
 		require.NoError(t, err)
 
 		time.Sleep(2 * time.Millisecond)

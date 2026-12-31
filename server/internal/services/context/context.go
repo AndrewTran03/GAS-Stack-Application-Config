@@ -1,7 +1,6 @@
 package context
 
 import (
-	"errors"
 	"fmt"
 	"strconv"
 
@@ -24,11 +23,11 @@ func APIContextMiddleware(handler CustomHandlerFunc) gin.HandlerFunc {
 func (c *APIContext) IntParam(key string) (int, error) {
 	intStr := c.Param(key)
 	if intStr == "" {
-		return -1, errors.New(fmt.Sprintf("Path parameter specified '%s' is missing", key))
+		return -1, fmt.Errorf("path parameter specified '%s' is missing", key)
 	}
 	intVal, err := strconv.Atoi(intStr)
 	if err != nil {
-		return -1, errors.New(fmt.Sprintf("Path parameter specified '%s' is not numeric", key))
+		return -1, fmt.Errorf("path parameter specified '%s' is not numeric", key)
 	}
 	return intVal, nil
 }
@@ -36,11 +35,11 @@ func (c *APIContext) IntParam(key string) (int, error) {
 func (c *APIContext) BoolParam(key string) (bool, error) {
 	boolStr := c.Param(key)
 	if boolStr == "" {
-		return false, errors.New(fmt.Sprintf("Path parameter specified '%s' is missing", key))
+		return false, fmt.Errorf("path parameter specified '%s' is missing", key)
 	}
 	boolVal, err := strconv.ParseBool(boolStr)
 	if err != nil {
-		return false, errors.New(fmt.Sprintf("Path parameter specified '%s' is not boolean", key))
+		return false, fmt.Errorf("path parameter specified '%s' is not boolean", key)
 	}
 	return boolVal, nil
 }
@@ -56,11 +55,11 @@ func (c *APIContext) StringParam(key string) (string, error) {
 func (c *APIContext) IntQuery(key string) (int, error) {
 	intStr := c.Query(key)
 	if intStr == "" {
-		return -1, errors.New(fmt.Sprintf("Query parameter specified '%s' is missing", key))
+		return -1, fmt.Errorf("query parameter specified '%s' is missing", key)
 	}
 	intVal, err := strconv.Atoi(intStr)
 	if err != nil {
-		return -1, errors.New(fmt.Sprintf("Query parameter specified '%s' is not numeric", key))
+		return -1, fmt.Errorf("query parameter specified '%s' is not numeric", key)
 	}
 	return intVal, nil
 }
@@ -68,18 +67,14 @@ func (c *APIContext) IntQuery(key string) (int, error) {
 func (c *APIContext) BoolQuery(key string) (bool, error) {
 	boolStr := c.Query(key)
 	if boolStr == "" {
-		return false, errors.New(fmt.Sprintf("Query parameter specified '%s' is missing", key))
+		return false, fmt.Errorf("query parameter specified '%s' is missing", key)
 	}
 	boolVal, err := strconv.ParseBool(boolStr)
 	if err != nil {
-		return false, errors.New(fmt.Sprintf("Query parameter specified '%s' is not boolean", key))
+		return false, fmt.Errorf("query parameter specified '%s' is not boolean", key)
 	}
 	return boolVal, nil
 }
-
-// func (c *APIContext) StringQuery(key string) string {
-// 	return c.Query(key)
-// }
 
 func RetrieveAndValidateJSONBodyPayload[T any](c *APIContext) (*T, error) {
 	var bodyPayload T

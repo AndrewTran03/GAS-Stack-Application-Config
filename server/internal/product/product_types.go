@@ -37,18 +37,18 @@ func (c Category) IsValid() bool {
 }
 
 type Product struct {
-	ID            string    `json:"id" db:"id"`
-	Name          string    `json:"name" db:"name"`
-	Price         float64   `json:"price" db:"price"`
-	IsPerishable  bool      `json:"isPerishable" db:"is_perishable"`
-	CreatedAt     time.Time `json:"createdAt" db:"created_at"`
+	ID            string    `json:"id"            db:"id"`
+	Name          string    `json:"name"          db:"name"`
+	Price         float64   `json:"price"         db:"price"`
+	IsPerishable  bool      `json:"isPerishable"  db:"is_perishable"`
+	CreatedAt     time.Time `json:"createdAt"     db:"created_at"`
 	LastUpdatedAt time.Time `json:"lastUpdatedAt" db:"last_updated_at"`
-	Category      Category  `json:"category" db:"category"`
+	Category      Category  `json:"category"      db:"category"`
 }
 
 type ProductBL interface {
 	GetProducts(ctx context.Context) (int, []*Product, error)
-	GetProductsById(ctx context.Context, productID string) (int, *Product, error)
+	GetProductsByID(ctx context.Context, productID string) (int, *Product, error)
 	InsertProduct(ctx context.Context, productToInsert *Product) (int, *Product, error)
 	UpdateProduct(ctx context.Context, productID string, productToUpdate *Product) (int, *Product, error)
 	DeleteProduct(ctx context.Context, productID string) (int, error)

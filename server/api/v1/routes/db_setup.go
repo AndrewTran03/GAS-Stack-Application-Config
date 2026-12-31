@@ -93,18 +93,18 @@ func setupSQLDBConnection() (*sqlx.DB, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
 
-	if err := dbConn.PingContext(ctx); err != nil {
+	if pingErr := dbConn.PingContext(ctx); pingErr != nil {
 		_ = dbConn.Close()
-		return nil, fmt.Errorf("unable to ping MySQL (%s/%s): %w", cfg.Addr, cfg.DBName, err)
+		return nil, fmt.Errorf("unable to ping MySQL (%s/%s): %w", cfg.Addr, cfg.DBName, pingErr)
 	}
 
 	for _, stmt := range []string{
 		migrations.UpSQL(migrations.CreateProductsTableSQL),
 		migrations.UpSQL(migrations.CreateSpaceRowsTableSQL),
 	} {
-		if _, err := dbConn.ExecContext(ctx, stmt); err != nil {
+		if _, execErr := dbConn.ExecContext(ctx, stmt); execErr != nil {
 			_ = dbConn.Close()
-			return nil, fmt.Errorf("unable to run database migration: %w", err)
+			return nil, fmt.Errorf("unable to run database migration: %w", execErr)
 		}
 	}
 

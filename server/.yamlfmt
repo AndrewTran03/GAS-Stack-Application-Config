@@ -1,0 +1,15 @@
+formatter:
+  type: basic
+  include_document_start: true
+  indent: 2
+  pad_line_comments: 2
+
+match_type: doublestar
+
+include:
+  - "**/*.yaml"
+  - "**/*.yml"
+
+exclude:
+  - "*.yml"
+  - "*.yaml"

@@ -50,7 +50,7 @@ func registerProductRoutes(router *gin.RouterGroup, sqlDBConn *sqlx.DB) {
 	productRoutesGroup := router.Group("/products")
 	{
 		productRoutesGroup.GET("/", appcontext.APIContextMiddleware(productHandler.GetProducts))
-		productRoutesGroup.GET("/:id", appcontext.APIContextMiddleware(productHandler.GetProductsById))
+		productRoutesGroup.GET("/:id", appcontext.APIContextMiddleware(productHandler.GetProductsByID))
 		productRoutesGroup.POST("/", appcontext.APIContextMiddleware(productHandler.InsertProduct))
 		productRoutesGroup.PUT("/:id", appcontext.APIContextMiddleware(productHandler.UpdateProduct))
 		productRoutesGroup.DELETE("/:id", appcontext.APIContextMiddleware(productHandler.DeleteProduct))

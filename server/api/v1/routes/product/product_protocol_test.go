@@ -53,9 +53,18 @@ func TestProductProtocolGetProductByID(t *testing.T) {
 }
 
 func TestProductProtocolGetProductByIDNotFound(t *testing.T) {
-	assert.Nil(t, routetest.ProtocolAPITest[routetest.GET](t, "/api/v1/products/missing-id", http.StatusNotFound, nil, map[string]interface{}{
-		"error": "product with ID missing-id not found",
-	}))
+	assert.Nil(
+		t,
+		routetest.ProtocolAPITest[routetest.GET](
+			t,
+			"/api/v1/products/missing-id",
+			http.StatusNotFound,
+			nil,
+			map[string]interface{}{
+				"error": "product with ID missing-id not found",
+			},
+		),
+	)
 }
 
 func TestProductProtocolInsertUpdateDeleteProduct(t *testing.T) {
@@ -132,7 +141,16 @@ func TestProductProtocolInsertInvalidCategory(t *testing.T) {
 		"isPerishable": false,
 		"category":     "DRINK",
 	}
-	assert.Nil(t, routetest.ProtocolAPITest[routetest.POST](t, "/api/v1/products/", http.StatusBadRequest, invalidProduct, map[string]interface{}{
-		"error": "product category must be one of FRUIT, VEGETABLE, GRAIN, DAIRY, MISC.",
-	}))
+	assert.Nil(
+		t,
+		routetest.ProtocolAPITest[routetest.POST](
+			t,
+			"/api/v1/products/",
+			http.StatusBadRequest,
+			invalidProduct,
+			map[string]interface{}{
+				"error": "invalid product category (expected FRUIT, VEGETABLE, GRAIN, DAIRY, or MISC.)",
+			},
+		),
+	)
 }

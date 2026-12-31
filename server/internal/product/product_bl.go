@@ -27,7 +27,7 @@ func validateProductFields(productToValidate *Product) error {
 	}
 
 	if !productToValidate.Category.IsValid() {
-		return errors.New("product category must be one of FRUIT, VEGETABLE, GRAIN, DAIRY, MISC.")
+		return errors.New("invalid product category (expected FRUIT, VEGETABLE, GRAIN, DAIRY, or MISC.)")
 	}
 
 	return nil
@@ -41,7 +41,7 @@ func (r *productBL) GetProducts(ctx context.Context) (int, []*Product, error) {
 	return http.StatusOK, products, nil
 }
 
-func (r *productBL) GetProductsById(ctx context.Context, productID string) (int, *Product, error) {
+func (r *productBL) GetProductsByID(ctx context.Context, productID string) (int, *Product, error) {
 	trimmedID := strings.TrimSpace(productID)
 	if trimmedID == "" {
 		return http.StatusBadRequest, nil, errors.New("product ID cannot be empty")
@@ -73,7 +73,11 @@ func (r *productBL) InsertProduct(ctx context.Context, productToInsert *Product)
 	return http.StatusCreated, createdProduct, nil
 }
 
-func (r *productBL) UpdateProduct(ctx context.Context, productID string, productToUpdate *Product) (int, *Product, error) {
+func (r *productBL) UpdateProduct(
+	ctx context.Context,
+	productID string,
+	productToUpdate *Product,
+) (int, *Product, error) {
 	trimmedID := strings.TrimSpace(productID)
 	if trimmedID == "" {
 		return http.StatusBadRequest, nil, errors.New("product ID cannot be empty")

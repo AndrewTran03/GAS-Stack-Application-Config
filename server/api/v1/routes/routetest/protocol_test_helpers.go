@@ -55,7 +55,13 @@ func setupProtocolAPITestRouter() *gin.Engine {
 	return routes.SetupAndRegisterAPIRoutesWithDB(nil)
 }
 
-func ProtocolAPITest[M HTTPMethod](t *testing.T, urlPath string, expectedStatusCode int, requestBody interface{}, expectedResponse interface{}) error {
+func ProtocolAPITest[M HTTPMethod](
+	t *testing.T,
+	urlPath string,
+	expectedStatusCode int,
+	requestBody interface{},
+	expectedResponse interface{},
+) error {
 	router := setupProtocolAPITestRouter()
 
 	var bodyReader *bytes.Reader
@@ -76,7 +82,11 @@ func ProtocolAPITest[M HTTPMethod](t *testing.T, urlPath string, expectedStatusC
 	router.ServeHTTP(w, req)
 
 	if expectedStatusCode != w.Code {
-		return fmt.Errorf("expected status code does not match actual status code - EXPECTED: %d vs. ACTUAL: %d", expectedStatusCode, w.Code)
+		return fmt.Errorf(
+			"expected status code does not match actual status code - EXPECTED: %d vs. ACTUAL: %d",
+			expectedStatusCode,
+			w.Code,
+		)
 	}
 
 	bodyAsBytes := w.Body.Bytes()
@@ -104,12 +114,16 @@ func ProtocolAPITest[M HTTPMethod](t *testing.T, urlPath string, expectedStatusC
 			return err
 		}
 		var normalizedExpected map[string]interface{}
-		if err := json.Unmarshal(expectedBytes, &normalizedExpected); err != nil {
-			return err
+		if unmarshalErr := json.Unmarshal(expectedBytes, &normalizedExpected); unmarshalErr != nil {
+			return unmarshalErr
 		}
 
 		if !reflect.DeepEqual(normalizedExpected, body) {
-			return fmt.Errorf("response body does not match expected response - EXPECTED: %v vs. ACTUAL: %v", normalizedExpected, body)
+			return fmt.Errorf(
+				"response body does not match expected response - EXPECTED: %v vs. ACTUAL: %v",
+				normalizedExpected,
+				body,
+			)
 		}
 	}
 	return nil

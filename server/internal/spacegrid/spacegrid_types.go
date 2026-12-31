@@ -8,14 +8,14 @@ import (
 )
 
 type SpaceRow struct {
-	ID         string    `json:"id" db:"id"`
-	Mission    string    `json:"mission" db:"mission"`
-	Company    string    `json:"company" db:"company"`
-	Location   string    `json:"location" db:"location"`
-	Date       time.Time `json:"date" db:"date"`
-	Time       string    `json:"time" db:"time"`
-	Rocket     string    `json:"rocket" db:"rocket"`
-	Price      float64   `json:"price" db:"price"`
+	ID         string    `json:"id"         db:"id"`
+	Mission    string    `json:"mission"    db:"mission"`
+	Company    string    `json:"company"    db:"company"`
+	Location   string    `json:"location"   db:"location"`
+	Date       time.Time `json:"date"       db:"date"`
+	Time       string    `json:"time"       db:"time"`
+	Rocket     string    `json:"rocket"     db:"rocket"`
+	Price      float64   `json:"price"      db:"price"`
 	Successful bool      `json:"successful" db:"successful"`
 }
 

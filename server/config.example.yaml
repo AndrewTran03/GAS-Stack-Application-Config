@@ -1,0 +1,7 @@
+---
+serverPort: 0
+config:
+  username: <username>
+  password: <password>
+  sfxOrgId: <orgID>
+  sfxTargetURL: <targetURL>

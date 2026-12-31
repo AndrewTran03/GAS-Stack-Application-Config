@@ -49,9 +49,18 @@ func TestSpaceGridProtocolGetRowByID(t *testing.T) {
 }
 
 func TestSpaceGridProtocolGetRowByIDNotFound(t *testing.T) {
-	assert.Nil(t, routetest.ProtocolAPITest[routetest.GET](t, "/api/v1/space-grid/missing-id", http.StatusNotFound, nil, map[string]interface{}{
-		"error": "space row with ID missing-id not found",
-	}))
+	assert.Nil(
+		t,
+		routetest.ProtocolAPITest[routetest.GET](
+			t,
+			"/api/v1/space-grid/missing-id",
+			http.StatusNotFound,
+			nil,
+			map[string]interface{}{
+				"error": "space row with ID missing-id not found",
+			},
+		),
+	)
 }
 
 func TestSpaceGridProtocolInsertUpdateDeleteRow(t *testing.T) {
@@ -132,7 +141,16 @@ func TestSpaceGridProtocolInsertInvalidPrice(t *testing.T) {
 		"price":      -100,
 		"successful": true,
 	}
-	assert.Nil(t, routetest.ProtocolAPITest[routetest.POST](t, "/api/v1/space-grid/", http.StatusBadRequest, invalidRow, map[string]interface{}{
-		"error": "price cannot be negative",
-	}))
+	assert.Nil(
+		t,
+		routetest.ProtocolAPITest[routetest.POST](
+			t,
+			"/api/v1/space-grid/",
+			http.StatusBadRequest,
+			invalidRow,
+			map[string]interface{}{
+				"error": "price cannot be negative",
+			},
+		),
+	)
 }
