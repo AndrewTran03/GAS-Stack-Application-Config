@@ -83,6 +83,9 @@ func TestProductUnitInsertProduct(t *testing.T) {
 		assert.Equal(t, products.CategoryFruit, created.Category)
 		assert.False(t, created.CreatedAt.IsZero())
 		assert.False(t, created.LastUpdatedAt.IsZero())
+		assert.Equal(t, created.CreatedAt, created.LastUpdatedAt)
+		assert.WithinDuration(t, time.Now().UTC(), created.CreatedAt, 5*time.Millisecond)
+		assert.WithinDuration(t, time.Now().UTC(), created.LastUpdatedAt, 5*time.Millisecond)
 
 		_, finalProducts, _ := productBL.GetProducts(ctx)
 		assert.Len(t, finalProducts, 6)
@@ -161,6 +164,7 @@ func TestProductUnitUpdateProduct(t *testing.T) {
 		assert.Equal(t, 3.49, updated.Price)
 		assert.Equal(t, original.CreatedAt, updated.CreatedAt)
 		assert.True(t, updated.LastUpdatedAt.After(original.LastUpdatedAt))
+		assert.WithinDuration(t, time.Now().UTC(), updated.LastUpdatedAt, 5*time.Millisecond)
 	})
 
 	t.Run("failure: returns not found for unknown ID", func(t *testing.T) {

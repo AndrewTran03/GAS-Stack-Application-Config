@@ -81,6 +81,24 @@ func TestSpaceGridUnitInsertUpdateDelete(t *testing.T) {
 		assert.Len(t, rows, 5)
 	})
 
+	t.Run("insert row with zero date defaults to now", func(t *testing.T) {
+		bl := initUnitTests()
+
+		status, created, err := bl.InsertSpaceRow(ctx, &spacegrid.SpaceRow{
+			Mission:    "Crew-10",
+			Company:    "SpaceX",
+			Location:   "Cape Canaveral, FL, USA",
+			Time:       "18:00:00 UTC",
+			Rocket:     "Falcon 9",
+			Price:      55_000_000,
+			Successful: true,
+		})
+		assert.Equal(t, http.StatusCreated, status)
+		require.NoError(t, err)
+		require.NotNil(t, created)
+		assert.WithinDuration(t, time.Now().UTC(), created.Date, 5*time.Millisecond)
+	})
+
 	t.Run("reject invalid row", func(t *testing.T) {
 		bl := initUnitTests()
 
