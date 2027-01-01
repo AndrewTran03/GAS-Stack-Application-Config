@@ -1,5 +1,9 @@
 {
-    "files.watcherExclude": {
-        "**/target": true
-    }
+  "files.watcherExclude": {
+    "**/target": true
+  },
+  "go.lintTool": "golangci-lint-v2",
+  "go.alternateTools": {
+    "golangci-lint-v2": "${workspaceFolder}/server/.bin/golangci-lint"
+  }
 }

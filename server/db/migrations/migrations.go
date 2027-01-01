@@ -14,7 +14,7 @@ var CreateSpaceRowsTableSQL string
 // UpSQL extracts only the `-- +goose Up` SQL statements from an embedded migration.
 func UpSQL(migration string) string {
 	var b strings.Builder
-	inUp := true
+	isInUpSection := true
 
 	for _, line := range strings.Split(migration, "\n") {
 		trimmed := strings.TrimSpace(line)
@@ -22,13 +22,13 @@ func UpSQL(migration string) string {
 			break
 		}
 		if strings.HasPrefix(trimmed, "-- +goose Up") {
-			inUp = true
+			isInUpSection = true
 			continue
 		}
 		if strings.HasPrefix(trimmed, "-- +goose ") {
 			continue
 		}
-		if inUp {
+		if isInUpSection {
 			b.WriteString(line)
 			b.WriteByte('\n')
 		}

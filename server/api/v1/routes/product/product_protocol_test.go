@@ -129,8 +129,8 @@ func TestProductProtocolInsertUpdateDeleteProduct(t *testing.T) {
 	assert.Equal(t, http.StatusOK, deleteW.Code)
 	var deleteBody map[string]interface{}
 	require.NoError(t, json.Unmarshal(deleteW.Body.Bytes(), &deleteBody))
-	respVal, exists := deleteBody["response"]
-	assert.True(t, exists)
+	respVal, hasResponse := deleteBody["response"]
+	assert.True(t, hasResponse)
 	assert.Nil(t, respVal)
 }
 

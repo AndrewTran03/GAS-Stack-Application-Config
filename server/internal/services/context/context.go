@@ -37,11 +37,11 @@ func (c *APIContext) BoolParam(key string) (bool, error) {
 	if boolStr == "" {
 		return false, fmt.Errorf("path parameter specified '%s' is missing", key)
 	}
-	boolVal, err := strconv.ParseBool(boolStr)
+	isBoolVal, err := strconv.ParseBool(boolStr)
 	if err != nil {
 		return false, fmt.Errorf("path parameter specified '%s' is not boolean", key)
 	}
-	return boolVal, nil
+	return isBoolVal, nil
 }
 
 func (c *APIContext) StringParam(key string) (string, error) {
@@ -69,11 +69,11 @@ func (c *APIContext) BoolQuery(key string) (bool, error) {
 	if boolStr == "" {
 		return false, fmt.Errorf("query parameter specified '%s' is missing", key)
 	}
-	boolVal, err := strconv.ParseBool(boolStr)
+	isBoolVal, err := strconv.ParseBool(boolStr)
 	if err != nil {
 		return false, fmt.Errorf("query parameter specified '%s' is not boolean", key)
 	}
-	return boolVal, nil
+	return isBoolVal, nil
 }
 
 func RetrieveAndValidateJSONBodyPayload[T any](c *APIContext) (*T, error) {
