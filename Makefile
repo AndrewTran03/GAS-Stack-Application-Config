@@ -27,7 +27,7 @@ SERVER_GO_PROTOCOL_TEST_DIRS := $(shell cd $(SERVER_DIR) && find . -type f \( -n
 SERVER_GO_OTHER_TEST_DIRS := $(shell cd $(SERVER_DIR) && find . -type f \( -name '*_test.go' ! -name '*_bl_test.go' ! -name '*_dl_test.go' ! -name '*_protocol_test.go' \) -exec dirname {} \; | sort -u)
 
 define resolve-goose-env
-	set -a && [ -f $(SERVER_DIR)/.env ] && . ./$(SERVER_DIR)/.env && set +a && \
+	if [ -f $(SERVER_DIR)/.env ]; then set -a && . ./$(SERVER_DIR)/.env && set +a; fi && \
 	RAW_DRIVER="$${DB_DRIVER:-mysql}"; \
 	NORM_DRIVER=$$(printf '%s' "$$RAW_DRIVER" | tr '[:upper:]' '[:lower:]'); \
 	case "$$NORM_DRIVER" in \
