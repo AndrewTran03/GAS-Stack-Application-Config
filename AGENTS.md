@@ -55,4 +55,4 @@ The repository is split into two independent subprojects managed from their resp
 - **Branch Naming**: `gas-####`
 - **PR Title**: `"[GAS-####] <feature title>"`
 - **PR Description**: Briefly describe all tasks completed in the PR, along with verification results (commands run and screenshots if UI changed).
-- **GitHub CI**: `.github/workflows/ci.yml` runs independent Stage 1 jobs (`client-fmt-check`, `client-lint-check`, `client-test-check`, `server-fmt-check`, `server-lint-check`, `server-swaggo-check`, `server-test-check`, `goose-diff`) followed by `client-build` and `server-build` on PRs to `main` and pushes to `main`, plus post-merge `goose-apply` and change-filtered `client-promote` / `server-promote` releases on `main`.
+- **GitHub CI**: `.github/workflows/ci.yml` runs Stage 1 (`client-fmt-check`, `client-lint-check`, `client-test-check`, `server-fmt-check`, `server-lint-check`, `server-swaggo-check`, `server-test-check`) → Stage 2 (`client-build`, `server-build`) → Stage 3 (`goose-diff`, plus post-merge `goose-apply` on `main`) → Stage 4 (post-merge `detect-changes` and change-filtered `client-promote` / `server-promote` releases on `main`).

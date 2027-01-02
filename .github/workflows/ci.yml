@@ -173,8 +173,79 @@ jobs:
       - name: Test server
         run: make server-test
 
+  # ============================================================
+  # Stage 2: build
+  # ============================================================
+  client-build:
+    name: Build — Client
+    needs:
+      [
+        client-fmt-check,
+        client-lint-check,
+        client-test-check,
+        server-fmt-check,
+        server-lint-check,
+        server-swaggo-check,
+        server-test-check
+      ]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+
+      - name: Initialize client
+        run: make client-init
+
+      - name: Build client
+        run: make client-build
+
+  server-build:
+    name: Build — Server
+    needs:
+      [
+        client-fmt-check,
+        client-lint-check,
+        client-test-check,
+        server-fmt-check,
+        server-lint-check,
+        server-swaggo-check,
+        server-test-check
+      ]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: server/go.sum
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Initialize server
+        run: make server-init
+
+      - name: Build server
+        run: make server-build
+
+  # ============================================================
+  # Stage 3: migrations (diff on all, apply post-merge only)
+  # ============================================================
   goose-diff:
     name: Migrations — Goose Diff Check
+    needs: [client-build, server-build]
     runs-on: ubuntu-latest
     services:
       mysql:
@@ -220,81 +291,9 @@ jobs:
       - name: Diff pending Goose migrations
         run: make goose-status
 
-  # ============================================================
-  # Stage 2: build
-  # ============================================================
-  client-build:
-    name: Build — Client
-    needs:
-      [
-        client-fmt-check,
-        client-lint-check,
-        client-test-check,
-        server-fmt-check,
-        server-lint-check,
-        server-swaggo-check,
-        server-test-check,
-        goose-diff
-      ]
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v6
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: npm
-          cache-dependency-path: client/package-lock.json
-
-      - name: Initialize client
-        run: make client-init
-
-      - name: Build client
-        run: make client-build
-
-  server-build:
-    name: Build — Server
-    needs:
-      [
-        client-fmt-check,
-        client-lint-check,
-        client-test-check,
-        server-fmt-check,
-        server-lint-check,
-        server-swaggo-check,
-        server-test-check,
-        goose-diff
-      ]
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v6
-
-      - name: Set up Go
-        uses: actions/setup-go@v5
-        with:
-          go-version: ${{ env.GO_VERSION }}
-          cache-dependency-path: server/go.sum
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: ${{ env.PYTHON_VERSION }}
-
-      - name: Initialize server
-        run: make server-init
-
-      - name: Build server
-        run: make server-build
-
-  # ============================================================
-  # Stage 3: apply & promote (Post-Merge on main only)
-  # ============================================================
   goose-apply:
     name: Migrations — Goose Apply
-    needs: [client-build, server-build]
+    needs: [goose-diff]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     services:
@@ -343,9 +342,12 @@ jobs:
           make goose-status
           make goose-version
 
+  # ============================================================
+  # Stage 4: promote (Post-Merge on main only)
+  # ============================================================
   detect-changes:
     name: Promote — Detect Changed Apps
-    needs: [client-build, server-build]
+    needs: [goose-apply]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     outputs:
