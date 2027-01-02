@@ -173,6 +173,53 @@ jobs:
       - name: Test server
         run: make server-test
 
+  goose-diff:
+    name: Migrations — Goose Diff Check
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: ci_root_password
+          MYSQL_DATABASE: products_db
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -pci_root_password"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+    env:
+      DB_DRIVER: mysql
+      DB_USERNAME: root
+      DB_PASSWORD: ci_root_password
+      DB_HOST: 127.0.0.1
+      DB_PORT: "3306"
+      DB_NAME: products_db
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: server/go.sum
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install server tools
+        run: make server-tools
+
+      - name: Validate Goose migrations
+        run: make goose-validate
+
+      - name: Diff pending Goose migrations
+        run: make goose-status
+
   # ============================================================
   # Stage 2: build
   # ============================================================
@@ -186,7 +233,8 @@ jobs:
         server-fmt-check,
         server-lint-check,
         server-swaggo-check,
-        server-test-check
+        server-test-check,
+        goose-diff
       ]
     runs-on: ubuntu-latest
     steps:
@@ -216,7 +264,8 @@ jobs:
         server-fmt-check,
         server-lint-check,
         server-swaggo-check,
-        server-test-check
+        server-test-check,
+        goose-diff
       ]
     runs-on: ubuntu-latest
     steps:
@@ -241,8 +290,59 @@ jobs:
         run: make server-build
 
   # ============================================================
-  # Stage 3: promote (Post-Merge on main only)
+  # Stage 3: apply & promote (Post-Merge on main only)
   # ============================================================
+  goose-apply:
+    name: Migrations — Goose Apply
+    needs: [client-build, server-build]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: ci_root_password
+          MYSQL_DATABASE: products_db
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -pci_root_password"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+    env:
+      DB_DRIVER: mysql
+      DB_USERNAME: root
+      DB_PASSWORD: ci_root_password
+      DB_HOST: 127.0.0.1
+      DB_PORT: "3306"
+      DB_NAME: products_db
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: server/go.sum
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install server tools
+        run: make server-tools
+
+      - name: Apply Goose migrations
+        run: make goose-up
+
+      - name: Verify applied Goose migrations
+        run: |
+          make goose-status
+          make goose-version
+
   detect-changes:
     name: Promote — Detect Changed Apps
     needs: [client-build, server-build]

@@ -11,7 +11,7 @@ Welcome to **GAS-Stack-Application-Config**! This guide summarizes repository st
 The repository is split into two decoupled subprojects:
 
 - **Frontend (`client/`)**: Angular 21 SPA using TypeScript, Angular Material, Tailwind CSS v4, AG Grid, RxJS, Pino structured logging, ESLint 9, Prettier, and Vitest.
-- **Backend (`server/`)**: Go REST API using Gin, `sqlx` + MySQL, Goose SQL migrations, Swaggo/OpenAPI docs, `golangci-lint` v2, `yamlfmt`, `yamllint`, and GNU Make.
+- **Backend (`server/`)**: Go REST API using Gin, `sqlx` (MySQL, PostgreSQL, SQLite), embedded Goose v3 SQL migrations, Swaggo/OpenAPI docs, `golangci-lint` v2, `yamlfmt`, `yamllint`, and GNU Make.
 
 ### Key Directories
 
@@ -21,7 +21,7 @@ The repository is split into two decoupled subprojects:
 | `client/src/app/shared/`     | Shared HTTP services (`api.service.ts`), models, Pino logger, dialog utilities, and `Optional<T>`                    |
 | `server/api/`                | Shared API response helpers (`utils.go`), HTTP route handlers, DB setup, and protocol tests                          |
 | `server/internal/`           | Business logic (`*_bl.go`), MySQL data access (`*_dl.go`), mock DL (`*_dl_mock.go`), unit tests, and context helpers |
-| `server/db/migrations/`      | 5-digit Goose SQL migrations (`00001_*.sql`, etc.)                                                                   |
+| `server/db/migrations/`      | 5-digit Goose SQL migrations (`00001_*.sql`, etc.) and embedded multi-dialect `goose.Provider` helpers               |
 | `server/docs/swagger/`       | Auto-generated Swagger/OpenAPI files (do not edit manually)                                                          |
 
 ---
@@ -46,10 +46,11 @@ The repository is split into two decoupled subprojects:
    ```bash
    make server-tools
    ```
-3. Ensure your MySQL database exists (default `products_db`) and apply migrations (from repository root):
+3. Ensure your database exists (default `DB_DRIVER=mysql`, `DB_NAME=products_db`; set `DB_DRIVER=postgres` or `DB_DRIVER=sqlite` in `server/.env` to switch dialects). Migrations run automatically on server startup when `DB_AUTO_MIGRATE=true` (default), or you can run them via Goose CLI from the repository root:
    ```bash
    make goose-up
    make goose-status
+   make goose-validate
    ```
 4. Build (including Swagger generation) and start the server on `http://localhost:5001`:
    ```bash
@@ -99,7 +100,42 @@ The repository is split into two decoupled subprojects:
 | `make server-build`                               | Regenerate Swagger docs and build `server/.build/gas-stack-server`                 |
 | `make server-fmt` / `make server-lint`            | Format Go/YAML/JSON and lint Go + YAML cleanly                                     |
 | `make server-test`                                | Run unit, protocol, and other Go tests                                             |
-| `make goose-up` / `make goose-down`               | Apply or roll back the latest Goose migration                                      |
+| `make goose-up` / `make goose-down` / `make goose-status` | Apply, roll back, or inspect Goose migrations for `DB_DRIVER` (see details below)  |
+
+### Goose Database Migrations
+
+#### Makefile CLI Commands (`Makefile`)
+
+Every `make goose-*` target first ensures `server/.bin/goose` is installed (`server-tools`), loads `server/.env` if present, resolves `DB_DRIVER` (default `mysql`, or `postgres` / `sqlite`), and builds the connection string (or uses `DB_DSN` directly if set). By default, they operate on `server/db/migrations/` (overridable via `GOOSE_MIGRATION_DIR`).
+
+| Command                      | What it does                                                                                                                                      |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `make goose-up`              | Applies **all pending** `-- +goose Up` migrations in version order and records them in `goose_db_version`.                                       |
+| `make goose-up-by-one`       | Applies **only the next single** pending migration (useful for stepping through migrations one at a time).                                         |
+| `make goose-down`            | Rolls back **the single most recently applied** migration using its `-- +goose Down` section.                                                     |
+| `make goose-redo`            | Rolls back the latest migration (`down`) and immediately re-applies it (`up`). Great for testing that a new migration's `Down` and `Up` work.     |
+| `make goose-reset`           | Rolls back **all** applied migrations (`down` to version `0`), wiping the schema back to an empty state.                                          |
+| `make goose-status`          | Prints a table of all migration files in `server/db/migrations/`, showing whether each is `Pending` or `Applied` (with its timestamp).            |
+| `make goose-version`         | Prints the current highest applied migration version number in the database.                                                                      |
+| `make goose-validate`        | Checks all `.sql` files in `server/db/migrations/` for valid Goose syntax, ordering, and `-- +goose` annotations **without** connecting to a DB.  |
+| `make goose-create NAME=...` | Generates a new sequential 5-digit `.sql` file (via `goose -s`, e.g. `00004_add_users.sql`) in `server/db/migrations/` with `Up`/`Down` blocks.  |
+
+#### Programmatic Go Functions (`server/db/migrations.go`)
+
+These wrap `github.com/pressly/goose/v3` using `goose.NewProvider` and `//go:embed migrations/*.sql`:
+
+| Function                                      | Purpose                                                                                                                                    |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ResolveDialect(driver string)`               | Normalizes a string (`"mysql"`, `"mariadb"`, `"postgres"`, `"postgresql"`, `"pgx"`, `"pg"`, `"sqlite"`, `"sqlite3"`) into a `goose.Dialect`. |
+| `MigrationsFS()`                              | Returns the embedded `fs.FS` rooted at `migrations/`.                                                                                      |
+| `NewProvider(driver, sqlDB, opts...)`         | Creates a concurrency-safe `*goose.Provider` backed by the embedded SQL migrations.                                                        |
+| `NewProviderWithFS(driver, sqlDB, fsys, ...)` | Same as `NewProvider`, but accepts a custom `fs.FS` (used in tests or custom migration sets).                                              |
+| `Up(ctx, driver, sqlDB, opts...)`             | Runs all pending `Up` migrations (called automatically on server startup in `server/api/v1/routes/db_setup.go` when `DB_AUTO_MIGRATE=true`). |
+| `UpByOne(ctx, driver, sqlDB, opts...)`        | Applies the next single pending migration.                                                                                                 |
+| `UpTo(ctx, driver, sqlDB, version, opts...)`  | Migrates forward up to and including `version` (e.g., `UpTo(ctx, "mysql", db, 2)` stops before `00003_seed_data.sql`).                     |
+| `Down(ctx, driver, sqlDB, opts...)`           | Rolls back the single most recent migration.                                                                                               |
+| `DownTo(ctx, driver, sqlDB, version, opts...)` | Rolls back migrations down to `version` (`0` reverts everything).                                                                          |
+| `Status(ctx, driver, sqlDB, opts...)`         | Returns `[]*goose.MigrationStatus` for all embedded migrations.                                                                            |
 
 ---
 
@@ -151,4 +187,4 @@ The repository is split into two decoupled subprojects:
   1. Formatting and linting pass cleanly on the touched side(s).
   2. Production builds succeed (`npm run build` / `make server-build`).
   3. Tests pass and UI/API behavior is verified.
-  4. All CI checks in `.github/workflows/ci.yml` (`client-fmt-check`, `client-lint-check`, `client-test-check`, `server-fmt-check`, `server-lint-check`, `server-swaggo-check`, `server-test-check`, `client-build`, `server-build`) pass and a reviewer approves before merging into `main` (merges to `main` automatically promote changed `client`/`server` tags and GitHub Releases).
+  4. All CI checks in `.github/workflows/ci.yml` (`client-fmt-check`, `client-lint-check`, `client-test-check`, `server-fmt-check`, `server-lint-check`, `server-swaggo-check`, `server-test-check`, `goose-diff`, `client-build`, `server-build`) pass and a reviewer approves before merging into `main` (merges to `main` automatically run `goose-apply` and promote changed `client`/`server` tags and GitHub Releases).

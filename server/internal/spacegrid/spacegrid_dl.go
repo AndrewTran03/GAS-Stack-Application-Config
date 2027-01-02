@@ -25,7 +25,7 @@ func NewSpaceGridDL(dbConn *sqlx.DB) SpaceGridDL {
 }
 
 func (p *spaceGridDL) GetSpaceRows(ctx context.Context) ([]*SpaceRow, error) {
-	log.Debug(ctx, "Querying space rows from MySQL")
+	log.Debug(ctx, "Querying space rows from database")
 	rows := []*SpaceRow{}
 	query := `
 		SELECT id, mission, company, location, date, time, rocket, price, successful
@@ -33,26 +33,26 @@ func (p *spaceGridDL) GetSpaceRows(ctx context.Context) ([]*SpaceRow, error) {
 		ORDER BY date DESC
 	`
 	if err := p.db.SelectContext(ctx, &rows, query); err != nil {
-		log.Error(ctx, "MySQL query failed for space rows", slog.String("error", err.Error()))
+		log.Error(ctx, "Database query failed for space rows", slog.String("error", err.Error()))
 		return nil, err
 	}
-	log.Debug(ctx, "Loaded space rows from MySQL", slog.Int("count", len(rows)))
+	log.Debug(ctx, "Loaded space rows from database", slog.Int("count", len(rows)))
 	return rows, nil
 }
 
 func (p *spaceGridDL) GetSpaceRowByID(ctx context.Context, rowID string) (*SpaceRow, error) {
-	log.Debug(ctx, "Querying space row by ID from MySQL", slog.String("row_id", rowID))
+	log.Debug(ctx, "Querying space row by ID from database", slog.String("row_id", rowID))
 	var found SpaceRow
-	query := `
+	query := p.db.Rebind(`
 		SELECT id, mission, company, location, date, time, rocket, price, successful
 		FROM space_rows
 		WHERE id = ?
 		LIMIT 1
-	`
+	`)
 	if err := p.db.GetContext(ctx, &found, query, rowID); err != nil {
 		log.Warn(
 			ctx,
-			"MySQL space row lookup failed",
+			"Database space row lookup failed",
 			slog.String("row_id", rowID),
 			slog.String("error", err.Error()),
 		)
@@ -66,11 +66,11 @@ func (p *spaceGridDL) InsertSpaceRow(ctx context.Context, rowToInsert SpaceRow) 
 		rowToInsert.ID = generateSpaceRowID()
 	}
 
-	log.Debug(ctx, "Inserting space row into MySQL", slog.String("row_id", rowToInsert.ID))
-	query := `
+	log.Debug(ctx, "Inserting space row into database", slog.String("row_id", rowToInsert.ID))
+	query := p.db.Rebind(`
 		INSERT INTO space_rows (id, mission, company, location, date, time, rocket, price, successful)
 		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-	`
+	`)
 	_, err := p.db.ExecContext(
 		ctx,
 		query,
@@ -87,7 +87,7 @@ func (p *spaceGridDL) InsertSpaceRow(ctx context.Context, rowToInsert SpaceRow) 
 	if err != nil {
 		log.Error(
 			ctx,
-			"MySQL insert failed for space row",
+			"Database insert failed for space row",
 			slog.String("row_id", rowToInsert.ID),
 			slog.String("error", err.Error()),
 		)
@@ -101,12 +101,12 @@ func (p *spaceGridDL) UpdateSpaceRow(ctx context.Context, rowToUpdate SpaceRow) 
 		return nil, err
 	}
 
-	log.Debug(ctx, "Updating space row in MySQL", slog.String("row_id", rowToUpdate.ID))
-	query := `
+	log.Debug(ctx, "Updating space row in database", slog.String("row_id", rowToUpdate.ID))
+	query := p.db.Rebind(`
 		UPDATE space_rows
 		SET mission = ?, company = ?, location = ?, date = ?, time = ?, rocket = ?, price = ?, successful = ?
 		WHERE id = ?
-	`
+	`)
 	res, err := p.db.ExecContext(
 		ctx,
 		query,
@@ -123,7 +123,7 @@ func (p *spaceGridDL) UpdateSpaceRow(ctx context.Context, rowToUpdate SpaceRow) 
 	if err != nil {
 		log.Error(
 			ctx,
-			"MySQL update failed for space row",
+			"Database update failed for space row",
 			slog.String("row_id", rowToUpdate.ID),
 			slog.String("error", err.Error()),
 		)
@@ -132,7 +132,7 @@ func (p *spaceGridDL) UpdateSpaceRow(ctx context.Context, rowToUpdate SpaceRow) 
 
 	rowsAffected, err := res.RowsAffected()
 	if err == nil && rowsAffected == 0 {
-		log.Warn(ctx, "MySQL update matched no space row records", slog.String("row_id", rowToUpdate.ID))
+		log.Warn(ctx, "Database update matched no space row records", slog.String("row_id", rowToUpdate.ID))
 		return nil, fmt.Errorf("space row with ID %s not found", rowToUpdate.ID)
 	}
 
@@ -140,12 +140,13 @@ func (p *spaceGridDL) UpdateSpaceRow(ctx context.Context, rowToUpdate SpaceRow) 
 }
 
 func (p *spaceGridDL) DeleteSpaceRow(ctx context.Context, rowID string) (string, error) {
-	log.Debug(ctx, "Deleting space row from MySQL", slog.String("row_id", rowID))
-	res, err := p.db.ExecContext(ctx, "DELETE FROM space_rows WHERE id = ? LIMIT 1", rowID)
+	log.Debug(ctx, "Deleting space row from database", slog.String("row_id", rowID))
+	query := p.db.Rebind("DELETE FROM space_rows WHERE id = ?")
+	res, err := p.db.ExecContext(ctx, query, rowID)
 	if err != nil {
 		log.Error(
 			ctx,
-			"MySQL delete failed for space row",
+			"Database delete failed for space row",
 			slog.String("row_id", rowID),
 			slog.String("error", err.Error()),
 		)
@@ -154,7 +155,7 @@ func (p *spaceGridDL) DeleteSpaceRow(ctx context.Context, rowID string) (string,
 
 	rowsAffected, err := res.RowsAffected()
 	if err == nil && rowsAffected == 0 {
-		log.Warn(ctx, "MySQL delete matched no space row records", slog.String("row_id", rowID))
+		log.Warn(ctx, "Database delete matched no space row records", slog.String("row_id", rowID))
 		return "", fmt.Errorf("space row with ID %s not found", rowID)
 	}
 

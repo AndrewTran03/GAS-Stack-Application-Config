@@ -26,10 +26,42 @@ SERVER_GO_UNIT_TEST_DIRS := $(shell cd $(SERVER_DIR) && find . -type f \( -name 
 SERVER_GO_PROTOCOL_TEST_DIRS := $(shell cd $(SERVER_DIR) && find . -type f \( -name '*_protocol_test.go' \) -exec dirname {} \; | sort -u)
 SERVER_GO_OTHER_TEST_DIRS := $(shell cd $(SERVER_DIR) && find . -type f \( -name '*_test.go' ! -name '*_bl_test.go' ! -name '*_dl_test.go' ! -name '*_protocol_test.go' \) -exec dirname {} \; | sort -u)
 
+define resolve-goose-env
+	set -a && [ -f $(SERVER_DIR)/.env ] && . ./$(SERVER_DIR)/.env && set +a && \
+	RAW_DRIVER="$${DB_DRIVER:-mysql}"; \
+	NORM_DRIVER=$$(printf '%s' "$$RAW_DRIVER" | tr '[:upper:]' '[:lower:]'); \
+	case "$$NORM_DRIVER" in \
+		mysql|mariadb) GOOSE_DIALECT="mysql" ;; \
+		postgres|postgresql|pgx|pg) GOOSE_DIALECT="postgres" ;; \
+		sqlite|sqlite3) GOOSE_DIALECT="sqlite3" ;; \
+		*) echo "Error: unsupported DB_DRIVER=$$RAW_DRIVER (supported: mysql, postgres, sqlite)" >&2; exit 1 ;; \
+	esac; \
+	MIG_DIR="$${GOOSE_MIGRATION_DIR:-$(SERVER_GOOSE_MIGRATIONS_DIR)}"
+endef
+
 define run-goose
-	@set -a && [ -f $(SERVER_DIR)/.env ] && . ./$(SERVER_DIR)/.env && set +a && \
-	: "$${DB_USERNAME:?DB_USERNAME must be set in $(SERVER_DIR)/.env}" "$${DB_PASSWORD:?DB_PASSWORD must be set in $(SERVER_DIR)/.env}" && \
-	$(GOOSE) -dir $(SERVER_GOOSE_MIGRATIONS_DIR) mysql "$${DB_USERNAME}:$${DB_PASSWORD}@tcp($${DB_HOST:-127.0.0.1}:$${DB_PORT:-3306})/$${DB_NAME:-products_db}?parseTime=true" $(1)
+	@$(resolve-goose-env); \
+	if [ -n "$${DB_DSN:-}" ]; then \
+		GOOSE_DSN="$$DB_DSN"; \
+	else \
+		case "$$GOOSE_DIALECT" in \
+			mysql) \
+				: "$${DB_USERNAME:?DB_USERNAME must be set in $(SERVER_DIR)/.env or environment}" "$${DB_PASSWORD:?DB_PASSWORD must be set in $(SERVER_DIR)/.env or environment}"; \
+				GOOSE_DSN="$${DB_USERNAME}:$${DB_PASSWORD}@tcp($${DB_HOST:-127.0.0.1}:$${DB_PORT:-3306})/$${DB_NAME:-products_db}?parseTime=true" \
+				;; \
+			postgres) \
+				: "$${DB_USERNAME:?DB_USERNAME must be set in $(SERVER_DIR)/.env or environment}" "$${DB_PASSWORD:?DB_PASSWORD must be set in $(SERVER_DIR)/.env or environment}"; \
+				GOOSE_DSN="postgres://$${DB_USERNAME}:$${DB_PASSWORD}@$${DB_HOST:-127.0.0.1}:$${DB_PORT:-5432}/$${DB_NAME:-products_db}?sslmode=$${DB_SSLMODE:-disable}" \
+				;; \
+			sqlite3) \
+				GOOSE_DSN="$${DB_PATH:-$${DB_NAME:-$(SERVER_DIR)/products.db}}" \
+				;; \
+			*) \
+				echo "Error: DB_DSN must be set for DB_DRIVER=$$RAW_DRIVER" >&2; exit 1 \
+				;; \
+		esac; \
+	fi; \
+	$(GOOSE) -dir "$$MIG_DIR" "$$GOOSE_DIALECT" "$$GOOSE_DSN" $(1)
 endef
 
 .PHONY: client-npm-setup
@@ -164,13 +196,41 @@ test: client-test server-test
 goose-up: server-tools
 	$(call run-goose,up)
 
+.PHONY: goose-up-by-one
+goose-up-by-one: server-tools
+	$(call run-goose,up-by-one)
+
 .PHONY: goose-down
 goose-down: server-tools
 	$(call run-goose,down)
 
+.PHONY: goose-redo
+goose-redo: server-tools
+	$(call run-goose,redo)
+
+.PHONY: goose-reset
+goose-reset: server-tools
+	$(call run-goose,reset)
+
 .PHONY: goose-status
 goose-status: server-tools
 	$(call run-goose,status)
+
+.PHONY: goose-version
+goose-version: server-tools
+	$(call run-goose,version)
+
+.PHONY: goose-validate
+goose-validate: server-tools
+	@$(resolve-goose-env); \
+	$(GOOSE) -dir "$$MIG_DIR" validate
+
+.PHONY: goose-create
+goose-create: server-tools
+	@: "$${NAME:?Usage: make goose-create NAME=<migration_name> [DB_DRIVER=mysql|postgres|sqlite]}"; \
+	$(resolve-goose-env); \
+	mkdir -p "$$MIG_DIR" && \
+	$(GOOSE) -s -dir "$$MIG_DIR" create "$$NAME" sql
 
 .PHONY: client-promote
 client-promote: client-tools

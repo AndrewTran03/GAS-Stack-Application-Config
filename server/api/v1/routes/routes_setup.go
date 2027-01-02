@@ -16,7 +16,7 @@ import (
 func registerAllAPIRoutes(router *gin.Engine) {
 	dbSQLConn, err := setupSQLDBConnection()
 	if err != nil {
-		fmt.Printf("MySQL connection unavailable (%v); falling back to mock DB\n", err)
+		fmt.Printf("Database connection unavailable (%v); falling back to mock DB\n", err)
 		dbSQLConn = nil
 	}
 

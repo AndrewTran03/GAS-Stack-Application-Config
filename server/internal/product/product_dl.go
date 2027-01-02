@@ -25,7 +25,7 @@ func NewProductDL(dbConn *sqlx.DB) ProductDL {
 }
 
 func (p *productDL) GetProducts(ctx context.Context) ([]*Product, error) {
-	log.Debug(ctx, "Querying products from MySQL")
+	log.Debug(ctx, "Querying products from database")
 	products := []*Product{}
 	query := `
 		SELECT id, name, price, is_perishable, created_at, last_updated_at, category
@@ -33,26 +33,26 @@ func (p *productDL) GetProducts(ctx context.Context) ([]*Product, error) {
 		ORDER BY created_at DESC
 	`
 	if err := p.db.SelectContext(ctx, &products, query); err != nil {
-		log.Error(ctx, "MySQL query failed for products", slog.String("error", err.Error()))
+		log.Error(ctx, "Database query failed for products", slog.String("error", err.Error()))
 		return nil, err
 	}
-	log.Debug(ctx, "Loaded products from MySQL", slog.Int("count", len(products)))
+	log.Debug(ctx, "Loaded products from database", slog.Int("count", len(products)))
 	return products, nil
 }
 
 func (p *productDL) GetProductByID(ctx context.Context, productID string) (*Product, error) {
-	log.Debug(ctx, "Querying product by ID from MySQL", slog.String("product_id", productID))
+	log.Debug(ctx, "Querying product by ID from database", slog.String("product_id", productID))
 	var found Product
-	query := `
+	query := p.db.Rebind(`
 		SELECT id, name, price, is_perishable, created_at, last_updated_at, category
 		FROM products
 		WHERE id = ?
 		LIMIT 1
-	`
+	`)
 	if err := p.db.GetContext(ctx, &found, query, productID); err != nil {
 		log.Warn(
 			ctx,
-			"MySQL product lookup failed",
+			"Database product lookup failed",
 			slog.String("product_id", productID),
 			slog.String("error", err.Error()),
 		)
@@ -66,11 +66,11 @@ func (p *productDL) InsertProduct(ctx context.Context, productToInsert Product) 
 		productToInsert.ID = generateProductID()
 	}
 
-	log.Debug(ctx, "Inserting product into MySQL", slog.String("product_id", productToInsert.ID))
-	query := `
+	log.Debug(ctx, "Inserting product into database", slog.String("product_id", productToInsert.ID))
+	query := p.db.Rebind(`
 		INSERT INTO products (id, name, price, is_perishable, created_at, last_updated_at, category)
 		VALUES (?, ?, ?, ?, ?, ?, ?)
-	`
+	`)
 	_, err := p.db.ExecContext(
 		ctx,
 		query,
@@ -85,7 +85,7 @@ func (p *productDL) InsertProduct(ctx context.Context, productToInsert Product) 
 	if err != nil {
 		log.Error(
 			ctx,
-			"MySQL insert failed for product",
+			"Database insert failed for product",
 			slog.String("product_id", productToInsert.ID),
 			slog.String("error", err.Error()),
 		)
@@ -102,12 +102,12 @@ func (p *productDL) UpdateProduct(ctx context.Context, productToUpdate Product) 
 
 	productToUpdate.CreatedAt = existing.CreatedAt
 
-	log.Debug(ctx, "Updating product in MySQL", slog.String("product_id", productToUpdate.ID))
-	query := `
+	log.Debug(ctx, "Updating product in database", slog.String("product_id", productToUpdate.ID))
+	query := p.db.Rebind(`
 		UPDATE products
 		SET name = ?, price = ?, is_perishable = ?, last_updated_at = ?, category = ?
 		WHERE id = ?
-	`
+	`)
 	res, err := p.db.ExecContext(
 		ctx,
 		query,
@@ -121,7 +121,7 @@ func (p *productDL) UpdateProduct(ctx context.Context, productToUpdate Product) 
 	if err != nil {
 		log.Error(
 			ctx,
-			"MySQL update failed for product",
+			"Database update failed for product",
 			slog.String("product_id", productToUpdate.ID),
 			slog.String("error", err.Error()),
 		)
@@ -130,7 +130,7 @@ func (p *productDL) UpdateProduct(ctx context.Context, productToUpdate Product) 
 
 	rowsAffected, err := res.RowsAffected()
 	if err == nil && rowsAffected == 0 {
-		log.Warn(ctx, "MySQL update matched no product rows", slog.String("product_id", productToUpdate.ID))
+		log.Warn(ctx, "Database update matched no product rows", slog.String("product_id", productToUpdate.ID))
 		return nil, fmt.Errorf("product with ID %s not found", productToUpdate.ID)
 	}
 
@@ -138,12 +138,13 @@ func (p *productDL) UpdateProduct(ctx context.Context, productToUpdate Product) 
 }
 
 func (p *productDL) DeleteProduct(ctx context.Context, productID string) (string, error) {
-	log.Debug(ctx, "Deleting product from MySQL", slog.String("product_id", productID))
-	res, err := p.db.ExecContext(ctx, "DELETE FROM products WHERE id = ? LIMIT 1", productID)
+	log.Debug(ctx, "Deleting product from database", slog.String("product_id", productID))
+	query := p.db.Rebind("DELETE FROM products WHERE id = ?")
+	res, err := p.db.ExecContext(ctx, query, productID)
 	if err != nil {
 		log.Error(
 			ctx,
-			"MySQL delete failed for product",
+			"Database delete failed for product",
 			slog.String("product_id", productID),
 			slog.String("error", err.Error()),
 		)
@@ -152,7 +153,7 @@ func (p *productDL) DeleteProduct(ctx context.Context, productID string) (string
 
 	rowsAffected, err := res.RowsAffected()
 	if err == nil && rowsAffected == 0 {
-		log.Warn(ctx, "MySQL delete matched no product rows", slog.String("product_id", productID))
+		log.Warn(ctx, "Database delete matched no product rows", slog.String("product_id", productID))
 		return "", fmt.Errorf("product with ID %s not found", productID)
 	}
 

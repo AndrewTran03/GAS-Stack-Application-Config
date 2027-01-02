@@ -2,7 +2,7 @@
 
 > **Keep this file current.** If any future PR makes a large architectural, tooling, or convention change in `server/`, update this `AGENTS.md` within that PR—and also update the top-level `AGENTS.md` (and `DEVELOPMENT.md`) if shared references would otherwise become outdated.
 
-AI Agent Context for GAS-Stack-Application-Config (Server) - REST API backend built with Go (`go.mod` `1.25.4`), Gin, `sqlx` + MySQL, Goose SQL migrations, Swaggo OpenAPI generation, `golangci-lint` v2, `yamlfmt`, `yamllint`, and GNU Make.
+AI Agent Context for GAS-Stack-Application-Config (Server) - REST API backend built with Go (`go.mod` `1.26.0`), Gin, `sqlx` (MySQL, PostgreSQL, SQLite), embedded Goose v3 SQL migrations, Swaggo OpenAPI generation, `golangci-lint` v2, `yamlfmt`, `yamllint`, and GNU Make.
 
 ## Context
 
@@ -10,8 +10,8 @@ The backend under `server/` is organized into cleanly separated layers:
 
 - `server.go`: Main entry point, top-level Swagger API metadata, and Gin HTTP server startup.
 - `api/`: Shared API response wrappers (`utils.go`) and versioned HTTP handlers, route registration, DB initialization, and protocol tests (`api/v1/routes/`).
-- `internal/`: Domain business logic (`*_bl.go`), MySQL data layer (`*_dl.go`), in-memory mock data layer (`*_dl_mock.go`), domain types (`*_types.go`), unit tests (`*_bl_test.go`), and shared services (`internal/services/context/`, `internal/services/log/`).
-- `db/`: Embedded Goose SQL migrations (`db/migrations/`).
+- `internal/`: Domain business logic (`*_bl.go`), SQL data layer (`*_dl.go` using `sqlx.DB.Rebind` for multi-dialect portability), in-memory mock data layer (`*_dl_mock.go`), domain types (`*_types.go`), unit tests (`*_bl_test.go`), and shared services (`internal/services/context/`, `internal/services/log/`).
+- `db/`: Embedded Goose v3 SQL migrations (`db/migrations/`) and multi-dialect `goose.Provider` helpers (`db/migrations.go`).
 - `docs/swagger/`: Auto-generated OpenAPI/Swagger Go, JSON, and YAML artifacts produced by `swag`.
 
 ## Key Paths
@@ -24,10 +24,11 @@ The backend under `server/` is organized into cleanly separated layers:
 | `.golangci.yml`  | Strict `golangci-lint` v2 configuration (12 linters + `goimports`, `golines`, `swaggo` formatters)              |
 | `.yamlfmt`       | YAML formatter configuration                                                                                    |
 | `.yamllint`      | Strict YAML linter configuration                                                                                |
-| `.env.example`   | Required database environment variable template (`DB_USERNAME`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`, `DB_NAME`) |
-| `api/`           | Shared API response helpers (`utils.go`), HTTP routes, DB setup, and protocol test helpers                      |
-| `internal/`      | Business logic (`BL`), data access (`DL` + mock `DL`), domain types, unit tests, and context services           |
-| `db/migrations/` | Numbered Goose SQL migrations and embedded Go migration FS                                                      |
+| `.env.example`   | Database environment variable template (`DB_DRIVER`, `DB_AUTO_MIGRATE`, `DB_USERNAME`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_SSLMODE`, `DB_PATH`, `DB_DSN`) |
+| `api/`           | Shared API response helpers (`utils.go`), HTTP routes, DB setup, and protocol test helpers                                                                                 |
+| `internal/`      | Business logic (`BL`), SQL data access (`DL` + mock `DL`), domain types, unit tests, and context services                                                                  |
+| `db/migrations.go` | Embedded multi-dialect `goose.Provider` helpers (`ResolveDialect`, `Up`, `Down`, `Status`, etc.)                                                                            |
+| `db/migrations/`   | Numbered Goose SQL migrations (see [DEVELOPMENT.md](../DEVELOPMENT.md#goose-database-migrations) for full CLI & programmatic reference)                                      |
 | `docs/swagger/`  | Generated Swagger/OpenAPI output (`docs.go`, `swagger.json`, `swagger.yaml`)                                    |
 
 ## Coding Conventions
@@ -54,7 +55,7 @@ The backend under `server/` is organized into cleanly separated layers:
 
 - Never hand-edit files in `docs/swagger/`; regenerate them via `make server-swaggo` (or `make server-build`) from the repo root after changing handler Swagger annotations or API types.
 - Always invoke pinned `.bin/` tools through root `Makefile` targets (or run `make server-tools` at repo root if `.bin/` is missing) rather than relying on global tool versions that may drift from `.golangci.yml`.
-- When adding a new database-backed feature, implement both the MySQL `DL` and the in-memory mock `DL` so `make server-test` runs deterministically without requiring a live MySQL instance, and add a corresponding 5-digit Goose migration (`up` and `down`).
+- When adding a new database-backed feature, implement both the SQL `DL` (using `db.Rebind` for placeholder portability) and the in-memory mock `DL` so `make server-test` runs deterministically without requiring a live DB server, and add a corresponding 5-digit Goose migration (`up` and `down`) under `db/migrations/` (see [DEVELOPMENT.md](../DEVELOPMENT.md#goose-database-migrations) for `make goose-*` CLI and `db/migrations.go` Go helpers).
 - Keep `AGENTS.md` accurate whenever adding new packages, migrations, or linter configuration changes.
 
 ## Commit & PR Conventions

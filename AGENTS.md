@@ -33,7 +33,7 @@ The repository is split into two independent subprojects managed from their resp
 - **Formatting & Linting**: Run `make fmt-check`, `make lint`, `make test`, and `make server-swaggo-check` (or `make fmt`) from the repo root before pushing.
 - **File Naming Conventions**:
   - Frontend (`client/`): `kebab-case` file names with Angular type suffixes (`.component.ts`, `.service.ts`, `.model.ts`, `.spec.ts`) and `app-*` selectors.
-  - Backend (`server/`): `snake_case` Go file names grouped by domain package (`*_bl.go`, `*_dl.go`, `*_dl_mock.go`, `*_types.go`, `*_test.go`) and 5-digit sequential SQL migrations (`0000N_*.sql`).
+  - Backend (`server/`): `snake_case` Go file names grouped by domain package (`*_bl.go`, `*_dl.go`, `*_dl_mock.go`, `*_types.go`, `*_test.go`) and 5-digit sequential SQL migrations (`0000N_*.sql`; see [DEVELOPMENT.md](DEVELOPMENT.md#goose-database-migrations) and [server/AGENTS.md](server/AGENTS.md) for `make goose-*` CLI commands and `server/db/migrations.go` programmatic helpers).
 - **Dependency Placement**:
   - In `client/package.json`, place browser/runtime libraries in `dependencies` and build, lint, format, type, and test tools in `devDependencies`.
   - In `server/`, keep Go libraries in `go.mod` and CLI/dev binaries in the root `Makefile.tools` (installed into `server/.bin/`, with `gitversion` in root `.bin/`).
@@ -55,4 +55,4 @@ The repository is split into two independent subprojects managed from their resp
 - **Branch Naming**: `gas-####`
 - **PR Title**: `"[GAS-####] <feature title>"`
 - **PR Description**: Briefly describe all tasks completed in the PR, along with verification results (commands run and screenshots if UI changed).
-- **GitHub CI**: `.github/workflows/ci.yml` runs independent Stage 1 jobs (`client-fmt-check`, `client-lint-check`, `client-test-check`, `server-fmt-check`, `server-lint-check`, `server-swaggo-check`, `server-test-check`) followed by `client-build` and `server-build` on PRs to `main` and pushes to `main`, plus change-filtered `client-promote` / `server-promote` releases on `main`.
+- **GitHub CI**: `.github/workflows/ci.yml` runs independent Stage 1 jobs (`client-fmt-check`, `client-lint-check`, `client-test-check`, `server-fmt-check`, `server-lint-check`, `server-swaggo-check`, `server-test-check`, `goose-diff`) followed by `client-build` and `server-build` on PRs to `main` and pushes to `main`, plus post-merge `goose-apply` and change-filtered `client-promote` / `server-promote` releases on `main`.
