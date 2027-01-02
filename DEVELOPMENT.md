@@ -104,6 +104,30 @@ The repository is split into two decoupled subprojects:
 
 ### Goose Database Migrations
 
+#### SQL Migration File Format (`server/db/migrations/*.sql`)
+
+Create new migrations with `make goose-create NAME=<description>` and verify them with `make goose-validate`.
+
+- **File naming**: Use a 5-digit zero-padded sequential prefix followed by a `snake_case` description and `.sql` extension (`00001_create_products_table.sql`, `00004_add_users.sql`). Keep `server/db/migrations/` strictly for `.sql` migration files (non-migration Go helpers live in `server/db/`).
+
+```sql
+-- +goose Up
+-- +goose StatementBegin
+CREATE TABLE IF NOT EXISTS example (
+  id VARCHAR(64) PRIMARY KEY
+);
+-- +goose StatementEnd
+
+-- +goose Down
+-- +goose StatementBegin
+DROP TABLE IF EXISTS example;
+-- +goose StatementEnd
+```
+
+- **Exact casing & column 1**: `-- +goose Up` and `-- +goose Down` must start at column 1 with no leading spaces, and `+goose` must be lowercase.
+- **Required order**: `-- +goose Up` must come first; `-- +goose Down` is optional and must appear after the `Up` section.
+- **Statement blocks**: Wrap multi-line statements, functions, or triggers in `-- +goose StatementBegin` and `-- +goose StatementEnd` so Goose does not split them prematurely on internal semicolons.
+
 #### Makefile CLI Commands (`Makefile`)
 
 Every `make goose-*` target first ensures `server/.bin/goose` is installed (`server-tools`), loads `server/.env` if present, resolves `DB_DRIVER` (default `mysql`, or `postgres` / `sqlite`), and builds the connection string (or uses `DB_DSN` directly if set). By default, they operate on `server/db/migrations/` (overridable via `GOOSE_MIGRATION_DIR`).
