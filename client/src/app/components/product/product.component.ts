@@ -1,4 +1,11 @@
-import { Component, computed, OnDestroy, OnInit, signal } from "@angular/core";
+import {
+  Component,
+  computed,
+  inject,
+  OnDestroy,
+  OnInit,
+  signal
+} from "@angular/core";
 import { MatButtonModule } from "@angular/material/button";
 import { MatDialog, MatDialogModule } from "@angular/material/dialog";
 import { MatFormFieldModule } from "@angular/material/form-field";
@@ -48,6 +55,7 @@ type CategoryFilter = Category | "ALL";
   styleUrl: "./product.component.css"
 })
 export class ProductComponent implements OnInit, OnDestroy {
+  private readonly dialog = inject(MatDialog);
   private readonly subscriptions: Subscription[] = [];
   protected readonly products = signal<Product[]>([]);
   protected readonly searchQuery = signal("");
@@ -137,10 +145,7 @@ export class ProductComponent implements OnInit, OnDestroy {
   protected readonly getRowId = (params: GetRowIdParams<Product>): string =>
     params.data.id;
 
-  constructor(
-    private readonly productService: ProductService,
-    private readonly dialog: MatDialog
-  ) {
+  constructor(private readonly productService: ProductService) {
     registerAgGridModules();
   }
 

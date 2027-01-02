@@ -185,6 +185,7 @@ These wrap `github.com/pressly/goose/v3` using `goose.NewProvider` and `//go:emb
 - Prefer `??` over `||` for nullish defaults.
 - Avoid `any`; keep types explicit and prefer `null` (`Optional<T>`) over `undefined`.
 - **Always clean up RxJS subscriptions manually**: when calling `.subscribe(...)` on a service or dialog `Observable` inside a component, store the `Subscription` in a `private readonly subscriptions: Subscription[] = []` array (`const sub = ...; this.subscriptions.push(sub);`) and unsubscribe every item in `ngOnDestroy()`.
+- Prefer constructor-based parameter injection (`constructor(private readonly ...)`) for standard service classes; use Angular's `inject()` function instead of `@Inject()` parameter decorators for `InjectionToken`s, Material dialog primitives (`MatDialog`, `MatDialogRef`, `MAT_DIALOG_DATA`), and functional initializers (`provideLoggingInitializer`).
 - Route API requests through `HTTPService` and log with `LoggerService` instead of `console.*`.
 - **Keep the initial bundle lean**: register heavy lazy-route dependencies (such as AG Grid via `registerAgGridModules()`) inside lazy components rather than `app.config.ts` so builds stay within `client/angular.json` budgets (`500kB`/`1MB`). Prefer ESM packages; only allow-list unavoidable CommonJS dependencies under `allowedCommonJsDependencies` in `client/angular.json` (see [client/AGENTS.md](client/AGENTS.md)).
 - **Always declare explicit access modifiers on all TypeScript classes** (`private`, `protected`, or `public`) going forward:

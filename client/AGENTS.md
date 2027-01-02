@@ -59,6 +59,7 @@ Releases follow per-app SemVer git tags (`client-vX.Y.Z`) computed via root GitV
 
 ### Angular & RxJS Best Practices
 
+- **Dependency Injection**: Prefer constructor-based parameter injection (`constructor(private readonly service: MyService) {}`) for standard service classes and Angular providers (e.g., `HTTPService`, `ProductService`, `SpaceGridService`, `ProductComponent`, `SpaceGridComponent`). Use Angular's `inject()` function instead of `@Inject()` parameter decorators when injecting `InjectionToken`s or Material dialog primitives (such as `MatDialog`, `MatDialogRef`, and `MAT_DIALOG_DATA` in `DisplayService` and dialog/modal components), as well as inside functional initializers (`provideLoggingInitializer`).
 - **Observable Subscriptions & Manual Cleanup**: Whenever a service method (or other `Observable` source such as `MatDialogRef.afterClosed()`) requires `.subscribe(...)` in a component:
   1. Declare `private readonly subscriptions: Subscription[] = [];` on the component.
   2. Capture every subscription in `const sub = ...` and push it into `this.subscriptions`.

@@ -34,6 +34,7 @@ The repository is split into two independent subprojects managed from their resp
 - **File Naming Conventions**:
   - Frontend (`client/`): `kebab-case` file names with Angular type suffixes (`.component.ts`, `.service.ts`, `.model.ts`, `.spec.ts`) and `app-*` selectors.
   - Backend (`server/`): `snake_case` Go file names grouped by domain package (`*_bl.go`, `*_dl.go`, `*_dl_mock.go`, `*_types.go`, `*_test.go`) and 5-digit sequential SQL migrations (`0000N_*.sql`; see [DEVELOPMENT.md](DEVELOPMENT.md#goose-database-migrations) and [server/AGENTS.md](server/AGENTS.md) for `make goose-*` CLI commands and `server/db/migrations.go` programmatic helpers).
+- **Frontend Dependency Injection (`client/`)**: Prefer constructor-based service class injection (`constructor(private readonly ...)`); use `inject()` instead of `@Inject()` for `InjectionToken`s, Material dialog primitives (`MatDialog`, `MatDialogRef`, `MAT_DIALOG_DATA`), and functional initializers.
 - **Dependency Placement**:
   - In `client/package.json`, place browser/runtime libraries in `dependencies` and build, lint, format, type, and test tools in `devDependencies`.
   - In `server/`, keep Go libraries in `go.mod` and CLI/dev binaries in the root `Makefile.tools` (installed into `server/.bin/`, with `gitversion` in root `.bin/`).

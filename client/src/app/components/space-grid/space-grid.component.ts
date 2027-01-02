@@ -1,4 +1,11 @@
-import { Component, computed, OnDestroy, OnInit, signal } from "@angular/core";
+import {
+  Component,
+  computed,
+  inject,
+  OnDestroy,
+  OnInit,
+  signal
+} from "@angular/core";
 import { MatButtonModule } from "@angular/material/button";
 import { MatDialog, MatDialogModule } from "@angular/material/dialog";
 import { MatFormFieldModule } from "@angular/material/form-field";
@@ -52,6 +59,7 @@ type OutcomeFilter = "ALL" | "SUCCESS" | "FAILED";
   styleUrl: "./space-grid.component.css"
 })
 export class SpaceGridComponent implements OnInit, OnDestroy {
+  private readonly dialog = inject(MatDialog);
   private readonly subscriptions: Subscription[] = [];
   protected readonly rowData = signal<SpaceRow[]>([]);
   protected readonly searchQuery = signal("");
@@ -153,10 +161,7 @@ export class SpaceGridComponent implements OnInit, OnDestroy {
   protected readonly getRowId = (params: GetRowIdParams<SpaceRow>): string =>
     params.data.id;
 
-  constructor(
-    private readonly spaceGridService: SpaceGridService,
-    private readonly dialog: MatDialog
-  ) {
+  constructor(private readonly spaceGridService: SpaceGridService) {
     registerAgGridModules();
   }
 
