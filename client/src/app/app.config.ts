@@ -10,7 +10,7 @@ import { routes } from "./app.routes";
 import { DEFAULT_LOGGING_CONFIG } from "./shared/logging/logging.config";
 import { provideLoggingInitializer } from "./shared/logging/logging.initializer";
 
-export const APP_NAME = "GAS-Stack-Application";
+export const APP_NAME = "GAS-Stack-Application-Angular-Frontend";
 
 export const appConfig: ApplicationConfig = {
   providers: [

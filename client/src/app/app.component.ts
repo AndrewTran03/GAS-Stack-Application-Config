@@ -1,6 +1,7 @@
 import { Component, signal } from "@angular/core";
 import { RouterOutlet } from "@angular/router";
 
+import { APP_NAME } from "./app.config";
 import { HeaderComponent } from "./components/header/header.component";
 
 @Component({
@@ -10,5 +11,5 @@ import { HeaderComponent } from "./components/header/header.component";
   styleUrl: "./app.component.css"
 })
 export class AppComponent {
-  protected readonly title = signal("GAS-angular-frontend");
+  protected readonly title = signal(APP_NAME);
 }
