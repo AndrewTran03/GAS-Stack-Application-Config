@@ -20,7 +20,7 @@ The repository is split into two decoupled subprojects:
 | `client/src/app/components/` | Routed Angular pages, modals, and UI components                                                                      |
 | `client/src/app/shared/`     | Shared HTTP services (`api.service.ts`), models, Pino logger, dialog utilities, and `Optional<T>`                    |
 | `server/api/`                | Shared API response helpers (`utils.go`), HTTP route handlers, DB setup, and protocol tests                          |
-| `server/internal/`           | Business logic (`*_bl.go`), MySQL data access (`*_dl.go`), mock DL (`*_dl_mock.go`), unit tests, and context helpers |
+| `server/internal/`           | Business logic (`*_bl.go`), SQL data access (`*_dl.go`), mock DL (`*_dl_mock.go`), unit/DL tests (`*_bl_test.go`, `*_dl_test.go`), and context helpers |
 | `server/db/migrations/`      | 5-digit Goose SQL migrations (`00001_*.sql`, etc.) and embedded multi-dialect `goose.Provider` helpers               |
 | `server/docs/swagger/`       | Auto-generated Swagger/OpenAPI files (do not edit manually)                                                          |
 
@@ -199,6 +199,7 @@ These wrap `github.com/pressly/goose/v3` using `goose.NewProvider` and `//go:emb
 - Use `context.APIContext` helpers for request parsing/validation and `apiutils.APIReturnSuccessMsg` / `APIReturnErrorMsg` for responses.
 - CORS `AllowMethods` (`server/api/v1/routes/routes.go`) configures `GET`, `POST`, `PUT`, `PATCH`, and `DELETE` (without `"OPTIONS"`, since `gin-contrib/cors` handles preflight requests automatically).
 - Regenerate `server/docs/swagger/` with `make server-swaggo` rather than editing generated files by hand.
+- **SQL Data Layer (`*_dl.go`) Transactions**: For uniformity and connection-pool safety, wrap every `sqlx` DL method (`Get*`, `Insert*`, `Update*`, `Delete*`) in `tx, err := p.db.BeginTxx(ctx, nil)` with a deferred rollback (`if rbErr := tx.Rollback(); rbErr != nil && !errors.Is(rbErr, sql.ErrTxDone) { ... }`) and `tx.Commit()` at the end. Even read-only `SELECT`s use the deferred rollback because `BeginTxx` pins a connection until `Commit` or `Rollback` runs; any early return (e.g., `sql.ErrNoRows`) or panic would otherwise leak the open transaction, while `Rollback()` after a successful `Commit()` is a safe no-op returning `sql.ErrTxDone`. Use `tx.Rebind` with `tx.SelectContext` / `sqlx.GetContext` / `tx.ExecContext` (and accept `sqlx.QueryerContext` in internal lookup helpers so `Get*ByID` and `Update*` share the same `SELECT` inside `tx`), and cover real SQL transactions with in-memory SQLite tests in `*_dl_test.go`.
 
 ---
 

@@ -40,6 +40,7 @@ The repository is split into two independent subprojects managed from their resp
 - **Language & PR Expectations**:
   - Follow `fmt`/`lint` rules cleanly with zero errors.
   - Follow JS/TS best practices: prefer explicit `== null` / `!= null` over truthy/falsy checks (including in Angular templates via `@let` + `@if (val != null)` instead of truthy `@if (...; as ...)`), use `??` instead of `||` where nullish fallback is intended, avoid `any`, prefer `null` (`Optional<T>`) over `undefined`, always declare explicit access modifiers (`private`, `protected`, or `public`) on all TS class members (`private` for internal-only state/helpers, `protected` for `.component.html`/`.component.css`-bound state, `public` / `input()` / `output()` for external API), and manually track/unsubscribe `Subscription`s in `ngOnDestroy()`.
+  - Follow Go/`sqlx` backend conventions in [server/AGENTS.md](server/AGENTS.md) (including wrapping DL queries in `BeginTxx` / `defer tx.Rollback()` / `tx.Commit()` and covering both mock DLs and SQLite DL transaction tests).
   - Verify code builds into a production bundle (`npm run build`) and binary (`make server-build`), and verify functionality via automated tests or screenshots before opening a PR.
   - Work on a feature branch (never push directly to `main`), ensure all branch checks pass, and obtain PR approval before merging into `main`.
 
